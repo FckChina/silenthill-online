@@ -2800,7 +2800,7 @@ void HiresOverride_LogStats(void)
  * that registration uploads; the renderer asks for them by that texture.
  * With no companion anywhere the table stays empty and the lookup returns at
  * once, so nothing changes for anyone without them. */
-#define PBR_TABLE 1024
+#define PBR_TABLE 8192
 typedef struct { GLuint color, nrm, orm; int height; } PbrLink;
 static PbrLink s_pbr[PBR_TABLE];
 static int     s_pbrCount = 0;
