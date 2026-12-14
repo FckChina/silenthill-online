@@ -758,6 +758,8 @@ static void ParseArgs(int argc, char* argv[])
 }
 
 extern int (*g_PsyX_TextGlyphTest)(int tpage, int clut);
+extern int (*g_PsyX_TextPrimTest)(int tpage, int clut);
+extern int Font_IsTextPrim(int tpage, int clut);
 extern int Font_IsTextGlyphPrim(int tpage, int clut);
 extern int BootScreen_IsLogoPrim(int clut);
 
@@ -1206,6 +1208,8 @@ int main(int argc, char* argv[])
 
     /* Prims that stay point-sampled under the Menus filter (PsyX_GPU.cpp). */
     g_PsyX_TextGlyphTest = Pc_UnfilteredPrim;
+    /* The game's text, kept out of the post-process looks. */
+    g_PsyX_TextPrimTest = Font_IsTextPrim;
 
     /* Before PsyX_Initialise too: it decides whether the window may be
      * multisampled (the native target is scaled onto it by a blit). */
