@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -14,7 +14,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Silent Hill PC Port Project")]
 [assembly: AssemblyProduct("Silent Hill PC")]
-[assembly: AssemblyCopyright("Copyright Â© Silent Hill PC Port Project 2026")]
+[assembly: AssemblyCopyright("Copyright © Silent Hill PC Port Project 2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
