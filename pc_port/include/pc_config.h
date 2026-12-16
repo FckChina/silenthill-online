@@ -625,6 +625,7 @@ typedef struct {
      * with gaps at the joints and is ignored, so everyone starts off.
      * (config key: chara_face_anim2) */
     int  charaFaceAnim;
+    int  lightGlow;              /* light_glow: lamp and bulb models glow (0/1) */
 
     /* Stock world and characters lit per pixel: the GTE light sum the PSX runs
      * per vertex, run per fragment instead. Off by default; applies live.

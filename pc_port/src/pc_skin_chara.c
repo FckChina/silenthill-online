@@ -3883,6 +3883,10 @@ static const int s_shapeOpen[PC_LIP_SHAPES] = { 0, 1, 2, 3, 2, 1, 1, 2, 0 };
 /* Vagrant Story's pace: a shape stays up 3 game ticks (2 for one passed
  * through on the way), and the mouth only moves one step of openness at a
  * time. The raw tracks change shape every 2-3 frames, which read as chatter. */
+/* Console "facecycle": every face steps through its mouth shapes A..H, X,
+ * 0.6 s each, so each can be looked at; blinking carries on. */
+int g_PcFaceCycle = 0;
+
 static int Skin_LipStep(PcSkinChara* ch, int want)
 {
     float dt = g_DeltaTime / 4096.0f;
@@ -3941,7 +3945,12 @@ static float Skin_MouthWeight(PcSkinChara* ch)
             target = 0.0f;
         }
     }
-    if (shapes)
+    if (shapes && g_PcFaceCycle)
+    {
+        shape = (int)(SDL_GetTicks() / 600u) % PC_LIP_SHAPES;
+        target = 0.0f;
+    }
+    else if (shapes)
         shape = Skin_LipStep(ch, shape < 0 ? PC_LIP_SHAPES - 1 : shape);
     /* Swapped, not faded: a shape's key unfolds its patch from a point, so a
      * weight between 0 and 1 drew a shrunken mouth beside the painted one. */

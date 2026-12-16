@@ -1455,6 +1455,10 @@ else if (strcmp(key, "enable_plugins") == 0)
         {
             g_PcConfig.charaPerPixelLight = (atoi(value) != 0);
         }
+        else if (strcmp(key, "light_glow") == 0)
+        {
+            g_PcConfig.lightGlow = (atoi(value) != 0);
+        }
         else if (strcmp(key, "chara_face_anim2") == 0)
         {
             g_PcConfig.charaFaceAnim = (atoi(value) != 0);

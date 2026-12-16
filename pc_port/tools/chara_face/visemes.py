@@ -196,7 +196,17 @@ def part_lips(base, s, cx, cy, a, cols):
         x0, x1 = int(cx - a * 0.8), int(cx + a * 0.8)
     mcx, half = (x0 + x1 + 1) / 2.0, (x1 - x0 + 1) / 2.0 * wf
     lips, dark, teeth, tongue = cols
-    R = 3 * SCALE  # lip thickness carried with each lip
+    R = 3 * SCALE  # upper lip thickness carried with it
+    # The lower lip goes down with the shadow under it: left behind, that dark
+    # line read as a second, shut mouth beneath the open one (Cybil). Its band
+    # ends a texel past the darkest row within five texels under the lip line.
+    cols_m = [x for x in range(int(mcx - half), int(np.ceil(mcx + half))) if 0 <= x < W]
+    below = [yl + SCALE * k for k in range(2, 6) if yl + SCALE * (k + 1) <= H]
+    if cols_m and below:
+        yd = min(below, key=lambda y: lum[y:y + SCALE, cols_m].mean())
+        RL = yd + 2 * SCALE - (yl + SCALE)
+    else:
+        RL = 3 * SCALE
     o = np.asarray(out).copy()
     for x in range(int(mcx - half), int(np.ceil(mcx + half))):
         if not 0 <= x < W:
@@ -206,6 +216,11 @@ def part_lips(base, s, cx, cy, a, cols):
         if g == 0:
             continue
         up, dn = ((g + 1) // 2) * SCALE, (g // 2) * SCALE
+        # A chin close under the mouth leaves no room to drop into: open upward.
+        room = max(0, H - (yl + SCALE + RL))
+        if dn > room:
+            up += dn - (room - room % SCALE)
+            dn = room - room % SCALE
         top, bot = yl - up, yl + SCALE + dn      # the gap: [top, bot)
         if top < 0 or bot > H:
             continue
@@ -213,7 +228,7 @@ def part_lips(base, s, cx, cy, a, cols):
         for y in range(yl - R, yl):              # upper lip up
             if y - up >= 0:
                 o[y - up, x] = col[y]
-        for y in range(yl + SCALE + R - 1, yl + SCALE - 1, -1):  # lower lip down
+        for y in range(yl + SCALE + RL - 1, yl + SCALE - 1, -1):  # lower lip down
             if y + dn < H:
                 o[y + dn, x] = col[y]
         o[top:bot, x] = dark
