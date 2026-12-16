@@ -17,6 +17,37 @@ public partial class Form1
 {
     private bool          _simpleMode;
     private SimpleScene   _simple;
+    // The advanced page's 138 px box needs the abbreviated translations; the simple
+    // page has room for the full words.
+    private static readonly System.Collections.Generic.Dictionary<string, string[]> SimpleMinimapFull =
+        new System.Collections.Generic.Dictionary<string, string[]>
+    {
+        { "Circle + Top Left",     new[]{ "Círculo + superior izquierda", "Círculo + superior esquerdo", "Cercle + haut gauche", "Cerchio + alto a sinistra" } },
+        { "Circle + Top Right",    new[]{ "Círculo + superior derecha",   "Círculo + superior direito",  "Cercle + haut droite", "Cerchio + alto a destra" } },
+        { "Circle + Bottom Left",  new[]{ "Círculo + inferior izquierda", "Círculo + inferior esquerdo", "Cercle + bas gauche",  "Cerchio + basso a sinistra" } },
+        { "Circle + Bottom Right", new[]{ "Círculo + inferior derecha",   "Círculo + inferior direito",  "Cercle + bas droite",  "Cerchio + basso a destra" } },
+        { "Square + Top Left",     new[]{ "Cuadrado + superior izquierda", "Quadrado + superior esquerdo", "Carré + haut gauche", "Quadrato + alto a sinistra" } },
+        { "Square + Top Right",    new[]{ "Cuadrado + superior derecha",   "Quadrado + superior direito",  "Carré + haut droite", "Quadrato + alto a destra" } },
+        { "Square + Bottom Left",  new[]{ "Cuadrado + inferior izquierda", "Quadrado + inferior esquerdo", "Carré + bas gauche",  "Quadrato + basso a sinistra" } },
+        { "Square + Bottom Right", new[]{ "Cuadrado + inferior derecha",   "Quadrado + inferior direito",  "Carré + bas droite",  "Quadrato + basso a destra" } },
+    };
+
+    private static string SimpleMinimapName(string english)
+    {
+        string[] row;
+        if (SimpleMinimapFull.TryGetValue(english, out row))
+        {
+            switch (Loc.Current)
+            {
+                case LauncherLang.Spanish:    return row[0];
+                case LauncherLang.Portuguese: return row[1];
+                case LauncherLang.French:     return row[2];
+                case LauncherLang.Italian:    return row[3];
+            }
+        }
+        return Loc.T(english);
+    }
+
     private ComboBox      _sMinimap;
     private Button        _sPlay, _sControls, _sRA, _sMods;
     private Label         _aLblMode;
@@ -225,7 +256,7 @@ public partial class Form1
         {
             int m = _sMinimap.SelectedIndex;
             _sMinimap.Items.Clear();
-            foreach (object o in comboMinimap.Items) _sMinimap.Items.Add(Loc.T(o.ToString()));
+            foreach (object o in comboMinimap.Items) _sMinimap.Items.Add(SimpleMinimapName(o.ToString()));
             if (_sMinimap.Items.Count > 0) _sMinimap.SelectedIndex = m >= 0 && m < _sMinimap.Items.Count ? m : 0;
             _sPlay.Text     = Loc.T("Play!");
             _sControls.Text = Loc.T("Controls");
