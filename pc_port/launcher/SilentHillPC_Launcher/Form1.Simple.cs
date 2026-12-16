@@ -84,7 +84,8 @@ public partial class Form1
     private static readonly Rectangle SimpleCrtRect      = new Rectangle(SimpleRight, 202, 240, 26);
     private static readonly Rectangle SimpleModeSimple   = new Rectangle(118, SimpleModeY, 110, 26);
     private static readonly Rectangle SimpleModeAdvanced = new Rectangle(236, SimpleModeY, 150, 26);
-    private static readonly Rectangle SimpleKofiRect     = new Rectangle(540, SimpleModeY, 170, 26);
+    // Top right, away from the update button; placed by its text width when drawn.
+    private Rectangle _sKofiRect = new Rectangle(580, 20, 160, 24);
     private const string KofiUrl = "https://ko-fi.com/kushastronaut";
 
     /// <summary>Update settings for the view on screen: simple mode follows the
@@ -259,7 +260,7 @@ public partial class Form1
         if (SimpleCrtRect.Contains(p))      return 13;
         if (SimpleModeSimple.Contains(p))   return 20;
         if (SimpleModeAdvanced.Contains(p)) return 21;
-        if (SimpleKofiRect.Contains(p))     return 30;
+        if (_sKofiRect.Contains(p))         return 30;
         return 0;
     }
 
@@ -398,8 +399,10 @@ public partial class Form1
             SimpleMark(g, SimpleModeAdvanced, true, false);
             SimpleOutlined(g, Loc.T("Advanced"), item, SimpleText,
                            new RectangleF(SimpleModeAdvanced.X + 28, SimpleModeAdvanced.Y + 1, 130, 22));
-            SimpleOutlined(g, "\u2665 " + Loc.T("Support on Ko-fi"), body, SimpleDim,
-                           new RectangleF(SimpleKofiRect.X, SimpleKofiRect.Y + 3, SimpleKofiRect.Width, 22));
+            string kofi = "\u2665 " + Loc.T("Support on Ko-fi");
+            int kw = (int)Math.Ceiling(g.MeasureString(kofi, body, 400, StringFormat.GenericTypographic).Width) + 4;
+            _sKofiRect = new Rectangle(SimpleSize.Width - 24 - kw, 22, kw, 24);
+            SimpleOutlined(g, kofi, body, SimpleDim, new RectangleF(_sKofiRect.X, _sKofiRect.Y + 3, kw + 4, 22));
         }
     }
 
