@@ -414,8 +414,8 @@ public partial class Form1
         if (rt > 0) id = rt + 1;
         var v = new Dictionary<string, string>
         {
-            { "disable_culling", id >= 2 ? "1" : "0" }, { "preload_chunks", "1" },
-            { "fog_strength", "1.00" }, { "whole_map_exteriors", "2" },
+            { "disable_culling", id >= 2 ? "1" : "0" }, { "chara_face_anim2", id >= 2 ? "1" : "0" },
+            { "preload_chunks", "1" }, { "fog_strength", "1.00" }, { "whole_map_exteriors", "2" },
         };
         if (id == 0)
         {
@@ -474,7 +474,7 @@ public partial class Form1
     // What the game uses for a key the config does not have.
     private static readonly Dictionary<string, string> SimpleDefaults = new Dictionary<string, string>
     {
-        { "disable_culling", "1" }, { "preload_chunks", "1" }, { "post_process", "0" }, { "tonemap", "0" },
+        { "disable_culling", "1" }, { "chara_face_anim2", "0" }, { "preload_chunks", "1" }, { "post_process", "0" }, { "tonemap", "0" },
         { "render_scale", "1" }, { "native_resolution", "0" }, { "vsync", "0" }, { "fps_cap", "30" },
         { "texture_filter", "0" }, { "msaa", "0" }, { "use_pgxp", "0" }, { "flashlight_mode", "0" },
         { "shadow_resolution", "1024" }, { "bullet_decals", "0" }, { "widescreen_mode", "1" }, { "menu_pillarbox", "1" },
@@ -504,7 +504,7 @@ public partial class Form1
                 // changed afterwards without leaving the preset.
                 if (kv.Key == "native_resolution") continue;
                 // Culling is set by a preset but is the player's to change.
-                if (kv.Key == "disable_culling") continue;
+                if (kv.Key == "disable_culling" || kv.Key == "chara_face_anim2") continue;
                 // On or automatic both draw the town; only Ultra needs it, and
                 // needs it not switched off.
                 if (kv.Key == "whole_map_exteriors")

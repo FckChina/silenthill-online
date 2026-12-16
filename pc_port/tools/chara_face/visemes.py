@@ -148,6 +148,84 @@ def draw_shape(cell, s, cx, cy, a, cols):
     cell.alpha_composite(small)
 
 
+# Per shape, in face texels: how far the lips part at the middle, how much of
+# the mouth's width opens (rounded and pursed sounds open narrower), and what
+# shows in the gap. Vagrant Story's mouths are a few texels of the face's own
+# art moving apart, not a drawn mouth; these are the same.
+PART = {
+    'A': (0, 1.00, None),     # M B P: shut, the mouth as painted
+    'B': (1, 0.85, 'teeth'),  # most consonants: teeth together
+    'C': (2, 0.90, 'teeth'),  # EH, AE
+    'D': (3, 0.95, 'teeth'),  # AA: the widest
+    'E': (2, 0.65, None),     # AO, ER: rounded
+    'F': (1, 0.45, None),     # UW, OW, W: pursed
+    'G': (1, 0.85, 'teeth'),  # F V: upper teeth on the lower lip
+    'H': (2, 0.80, 'tongue'), # L
+}
+
+
+def part_lips(base, s, cx, cy, a, cols):
+    """The mouth as painted, its lips parted along the line between them by
+    whole texels (SCALE pixels each) for shape s: the upper lip moves up, the
+    lower one down, and the gap takes the mouth's own dark (with teeth along
+    its top edge or the tongue along its bottom where the sound shows them)."""
+    gap_t, wf, fill = PART[s]
+    out = base.copy()
+    if gap_t == 0:
+        return out
+    arr = np.asarray(base).astype(float)
+    H, W = arr.shape[:2]
+    lum = arr[..., :3].sum(2)
+    xs = [x for x in range(int(cx - a * 0.5), int(cx + a * 0.5) + 1) if 0 <= x < W]
+    ys = [y for y in range(int(cy - a * 0.45), int(cy + a * 0.45) + 1) if 0 <= y < H]
+    if not xs or not ys:
+        return out
+    # The line between the lips: the darkest row across the mouth's middle.
+    yl = ys[int(np.argmin([lum[y, xs].mean() for y in ys]))]
+    yl -= yl % SCALE
+    # The mouth's ends: the columns either side whose darkest texel near that
+    # line stands out from the skin.
+    ref = np.median(lum[max(0, yl - 3 * SCALE):min(H, yl + 4 * SCALE), max(0, int(cx - a * 1.5)):min(W, int(cx + a * 1.5))])
+    dark_at = lambda x: lum[max(0, yl - SCALE):min(H, yl + 2 * SCALE), x].min() < ref * 0.88
+    x0 = x1 = int(cx)
+    while x0 - 1 >= 0 and x0 - 1 > cx - a * 1.4 and dark_at(x0 - 1):
+        x0 -= 1
+    while x1 + 1 < W and x1 + 1 < cx + a * 1.4 and dark_at(x1 + 1):
+        x1 += 1
+    if x1 - x0 < 2 * SCALE:
+        x0, x1 = int(cx - a * 0.8), int(cx + a * 0.8)
+    mcx, half = (x0 + x1 + 1) / 2.0, (x1 - x0 + 1) / 2.0 * wf
+    lips, dark, teeth, tongue = cols
+    R = 3 * SCALE  # lip thickness carried with each lip
+    o = np.asarray(out).copy()
+    for x in range(int(mcx - half), int(np.ceil(mcx + half))):
+        if not 0 <= x < W:
+            continue
+        u = (x + 0.5 - mcx) / half
+        g = int(round(gap_t * max(0.0, 1 - u * u) ** 0.75))
+        if g == 0:
+            continue
+        up, dn = ((g + 1) // 2) * SCALE, (g // 2) * SCALE
+        top, bot = yl - up, yl + SCALE + dn      # the gap: [top, bot)
+        if top < 0 or bot > H:
+            continue
+        col = arr[:, x].copy()
+        for y in range(yl - R, yl):              # upper lip up
+            if y - up >= 0:
+                o[y - up, x] = col[y]
+        for y in range(yl + SCALE + R - 1, yl + SCALE - 1, -1):  # lower lip down
+            if y + dn < H:
+                o[y + dn, x] = col[y]
+        o[top:bot, x] = dark
+        if fill == 'teeth' and bot - top >= 2 * SCALE:
+            o[top:top + SCALE, x] = _mix(teeth, dark, 0.25)
+        elif fill == 'teeth':
+            o[top:bot, x] = _mix(teeth, dark, 0.45)
+        elif fill == 'tongue' and bot - top >= 2 * SCALE:
+            o[bot - SCALE:bot, x] = tongue
+    return Image.fromarray(o.astype(np.uint8), 'RGBA')
+
+
 def front_cell(prims, imgcache, ray, rect, dens):
     """The face inside rect (head frame x0, x1, y0, y1) seen front-on, texel by
     texel (a crop by UV folded over where these faces mirror their texture at
@@ -352,10 +430,7 @@ def build(prims, fp, imgcache, tris, ray, l2w, l2w_dir, jaw_delta, ensure_target
     a = mw * dens
     cells = []
     for s in SHAPES:
-        cell = base.copy()
-        if s != 'X':
-            erase(cell, ccx, ccy + a * 0.1, a * 1.45, a * 0.6)
-            draw_shape(cell, s, ccx, ccy, a, cols)
+        cell = base.copy() if s == 'X' else part_lips(base, s, ccx, ccy, a, cols)
         cells.append(dict(img=cell, rect=rect, key='mouth_' + s))
     keys = ['mouth_' + s for s in SHAPES]
     if not add_patches(prims, imgcache, tris, ray, l2w, l2w_dir, ensure_targets, 'mouthshapes', cells, keys, jaw_delta):

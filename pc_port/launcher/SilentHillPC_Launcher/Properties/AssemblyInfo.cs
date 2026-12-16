@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -14,7 +14,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Silent Hill PC Port Project")]
 [assembly: AssemblyProduct("Silent Hill PC")]
-[assembly: AssemblyCopyright("Copyright © Silent Hill PC Port Project 2026")]
+[assembly: AssemblyCopyright("Copyright Â© Silent Hill PC Port Project 2026")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
@@ -40,4 +40,4 @@ using System.Runtime.InteropServices;
 // version.json), otherwise downgrades/no-ops can't be told apart. AssemblyVersion
 // stays 1.0.0.0 so it isn't a binding identity churn.
 [assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("2026.12.15.1")]
+[assembly: AssemblyFileVersion("2026.12.15.2")]
