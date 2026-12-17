@@ -209,21 +209,27 @@ def part_lips(base, s, cx, cy, a, cols):
     else:
         RL = 3 * SCALE
     o = np.asarray(out).copy()
+    # Shaped by the pixel, not the texel: whole-texel steps left square blocks
+    # at the corners of the opening. The sides now slope a pixel at a time and
+    # the pixel the edge crosses takes a blend, as hand-painted Harry does.
+    gmax = gap_t * SCALE
+    room = max(0, H - (yl + SCALE + RL))
     for x in range(int(mcx - half), int(np.ceil(mcx + half))):
         if not 0 <= x < W:
             continue
         u = (x + 0.5 - mcx) / half
-        g = int(round(gap_t * max(0.0, 1 - u * u) ** 0.75))
-        if g == 0:
+        gpx = gmax * max(0.0, 1 - u * u) ** 0.75
+        if gpx < 0.5:
             continue
-        up, dn = ((g + 1) // 2) * SCALE, (g // 2) * SCALE
+        upf, dnf = gpx * 0.55, gpx * 0.45
         # A chin close under the mouth leaves no room to drop into: open upward.
-        room = max(0, H - (yl + SCALE + RL))
-        if dn > room:
-            up += dn - (room - room % SCALE)
-            dn = room - room % SCALE
+        if dnf > room:
+            upf += dnf - room
+            dnf = room
+        up, dn = int(upf), int(dnf)
+        fu, fd = upf - up, dnf - dn
         top, bot = yl - up, yl + SCALE + dn      # the gap: [top, bot)
-        if top < 0 or bot > H:
+        if top < 1 or bot >= H:
             continue
         col = arr[:, x].copy()
         for y in range(yl - R, yl):              # upper lip up
@@ -233,6 +239,10 @@ def part_lips(base, s, cx, cy, a, cols):
             if y + dn < H:
                 o[y + dn, x] = col[y]
         o[top:bot, x] = dark
+        if fu > 0.2:
+            o[top - 1, x] = _mix(o[top - 1, x], dark, fu)
+        if fd > 0.2:
+            o[bot, x] = _mix(o[bot, x], dark, fd)
         # Teeth only across the middle and well shaded: a full-width pale strip
         # read as a white bar at face distance.
         if fill == 'teeth' and abs(u) < 0.5 and bot - top >= 2 * SCALE:
@@ -441,7 +451,10 @@ def _hand_mouths(name, cells, size):
     for k, c in enumerate(cells):
         strip.paste(c['img'], (k * w, 0))
     os.makedirs(os.path.join(MOUTH_DIR, 'templates'), exist_ok=True)
-    strip.save(os.path.join(MOUTH_DIR, 'templates', name + '.png'))
+    # Never over a template that is already there: people paint straight onto them.
+    tp = os.path.join(MOUTH_DIR, 'templates', name + '.png')
+    if not os.path.exists(tp):
+        strip.save(tp)
     p = os.path.join(MOUTH_DIR, name + '.png')
     if not os.path.exists(p):
         return
