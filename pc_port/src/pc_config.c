@@ -115,6 +115,7 @@ s_PcConfig g_PcConfig = {
     .crosshairSize       = 100.0f,
     .crosshairFpsAimOnly = 0, /* FPS crosshair: 0 = always shown, 1 = only while aiming */
     .crosshairHideMelee  = 0, /* 1 = no crosshair unless a gun is equipped */
+    .ammoCounter         = 0,
     .cutsceneLetterbox   = 1,
     .autoReload          = 2, /* 0 = reload button only, 1 = after a dry fire, 2 = original (also on aim) */
     .ragdoll             = 0,
@@ -1297,6 +1298,10 @@ void PcConfig_Load(const char* path)
         else if (strcmp(key, "crosshair_hide_melee") == 0)
         {
             g_PcConfig.crosshairHideMelee = (atoi(value) != 0);
+        }
+        else if (strcmp(key, "ammo_counter") == 0)
+        {
+            g_PcConfig.ammoCounter = (atoi(value) != 0);
         }
         else if (strcmp(key, "cutscene_letterbox") == 0)
         {

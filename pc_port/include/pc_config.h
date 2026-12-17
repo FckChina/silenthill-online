@@ -672,6 +672,9 @@ typedef struct {
     /* 1 = no crosshair while a melee weapon, or nothing, is equipped, in every
      * camera; guns keep it. (config key: crosshair_hide_melee) */
     int crosshairHideMelee;
+    /* Loaded and spare rounds in the bottom-right corner while aiming a gun,
+     * in the game's font. Off by default. (config key: ammo_counter) */
+    int ammoCounter;
 
     /* 0 = cutscenes play without the black bars at the top and bottom; the
      * scene runs exactly as with them. (config key: cutscene_letterbox) */

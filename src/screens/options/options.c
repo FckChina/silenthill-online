@@ -950,7 +950,7 @@ enum { QO_X_SHADOW = 0, QO_X_SPEAKERS, QO_X_BGM, QO_X_SFX,
        QO_X_CROSSHAIRMELEE, QO_X_AUTORELOAD, QO_X_WORLDVIS, QO_X_FLASHAIM,
        QO_X_PRESET, QO_X_SDITHER, QO_X_CFGMODE, QO_X_RES, QO_X_BUTTONSPRINT, QO_X_PGXPSNOW,
        QO_X_RTDENOISE, QO_X_VOLFOG, QO_X_VOLFOGDENS, QO_X_LETTERBOX,
-       QO_X_VOLFOGIN, QO_X_VOLFOGNIGHT, QO_X_VOLFOGNDENS, QO_X_CUTHSHIFT };
+       QO_X_VOLFOGIN, QO_X_VOLFOGNIGHT, QO_X_VOLFOGNDENS, QO_X_CUTHSHIFT, QO_X_AMMOCOUNTER };
 
 /* display_aspect = crt puts the picture on (4:3 x trim), so one framebuffer
  * pixel lands on screen this many times wider than tall at trim 1.0. It is the
@@ -1088,6 +1088,8 @@ const char* PcOpt_QuickExtraLabel(int which, char* buf, int bufsz)
         return Pc_LangQuickMenu(g_PcConfig.crosshairHideMelee ? "On" : "Off");
     case QO_X_LETTERBOX:
         return Pc_LangQuickMenu(g_PcConfig.cutsceneLetterbox ? "On" : "Off");
+    case QO_X_AMMOCOUNTER:
+        return Pc_LangQuickMenu(g_PcConfig.ammoCounter ? "On" : "Off");
     case QO_X_PGXPSNOW:
         return Pc_LangQuickMenu(g_PcConfig.pgxpSnow ? "On" : "Off");
     case QO_X_RTDENOISE:
@@ -1728,6 +1730,11 @@ void PcOpt_QuickExtraAdjust(int which, int dir)
     /* Pc_CrosshairDraw reads it each frame, so it applies live. */
     case QO_X_LETTERBOX:
         PcConfig_LetterboxToggle();
+        break;
+    case QO_X_AMMOCOUNTER:
+        g_PcConfig.ammoCounter = !g_PcConfig.ammoCounter;
+        PcConfig_SaveKeyValue("ammo_counter", g_PcConfig.ammoCounter ? "1" : "0");
+        Sd_PlaySfx(Sfx_MenuMove, 0, 64);
         break;
     case QO_X_CROSSHAIRMELEE:
         g_PcConfig.crosshairHideMelee = !g_PcConfig.crosshairHideMelee;
