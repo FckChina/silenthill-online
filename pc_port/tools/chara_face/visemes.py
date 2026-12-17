@@ -232,10 +232,12 @@ def part_lips(base, s, cx, cy, a, cols):
             if y + dn < H:
                 o[y + dn, x] = col[y]
         o[top:bot, x] = dark
-        if fill == 'teeth' and bot - top >= 2 * SCALE:
-            o[top:top + SCALE, x] = _mix(teeth, dark, 0.25)
-        elif fill == 'teeth':
-            o[top:bot, x] = _mix(teeth, dark, 0.45)
+        # Teeth only across the middle and well shaded: a full-width pale strip
+        # read as a white bar at face distance.
+        if fill == 'teeth' and abs(u) < 0.5 and bot - top >= 2 * SCALE:
+            o[top:top + SCALE, x] = _mix(teeth, dark, 0.55)
+            if bot - top >= 3 * SCALE:
+                o[bot - SCALE:bot, x] = _mix(teeth, dark, 0.75)
         elif fill == 'tongue' and bot - top >= 2 * SCALE:
             o[bot - SCALE:bot, x] = tongue
     return Image.fromarray(o.astype(np.uint8), 'RGBA')
