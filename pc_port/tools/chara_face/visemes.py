@@ -8,6 +8,7 @@ its edges match the face exactly), with the painted mouth blended away and the
 shape drawn in the face's own lip, mouth and teeth colours; X is the copy as it
 is. All nine sit in one atlas image added to the model.
 """
+import os
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -426,6 +427,33 @@ def build_eyes(prims, fp, imgcache, tris, ray, l2w, l2w_dir, ensure_targets):
     return []
 
 
+MOUTH_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mouths')
+
+
+def _hand_mouths(name, cells, size):
+    """Writes the generated strip (cells A..H then X, left to right) to
+    mouths/templates/<name>.png, and swaps in mouths/<name>.png when someone has
+    painted one: a hand-drawn strip of the same size wins over the generated one."""
+    if not name:
+        return
+    w, h = size
+    strip = Image.new('RGBA', (w * len(cells), h))
+    for k, c in enumerate(cells):
+        strip.paste(c['img'], (k * w, 0))
+    os.makedirs(os.path.join(MOUTH_DIR, 'templates'), exist_ok=True)
+    strip.save(os.path.join(MOUTH_DIR, 'templates', name + '.png'))
+    p = os.path.join(MOUTH_DIR, name + '.png')
+    if not os.path.exists(p):
+        return
+    hand = Image.open(p).convert('RGBA')
+    if hand.size != strip.size:
+        print('  %s is %dx%d, the strip is %dx%d: ignored' % (p, hand.width, hand.height, strip.width, strip.height))
+        return
+    for k, c in enumerate(cells):
+        c['img'] = hand.crop((k * w, 0, (k + 1) * w, h))
+    print('  mouth shapes from %s' % p)
+
+
 def build(prims, fp, imgcache, tris, ray, l2w, l2w_dir, jaw_delta, ensure_targets):
     mx, my, mw = fp['mouth']
     # As large as the face allows round the mouth; only the part below it gives
@@ -449,6 +477,7 @@ def build(prims, fp, imgcache, tris, ray, l2w, l2w_dir, jaw_delta, ensure_target
     for s in SHAPES:
         cell = base.copy() if s == 'X' else part_lips(base, s, ccx, ccy, a, cols)
         cells.append(dict(img=cell, rect=rect, key='mouth_' + s))
+    _hand_mouths(fp.get('_name'), cells, base.size)
     keys = ['mouth_' + s for s in SHAPES]
     if not add_patches(prims, imgcache, tris, ray, l2w, l2w_dir, ensure_targets, 'mouthshapes', cells, keys, jaw_delta):
         return []
