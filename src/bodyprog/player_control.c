@@ -2369,13 +2369,19 @@ void Player_LogicUpdate(s_SubCharacter* player, s_PlayerExtra* extra, GsCOORDINA
                             /* snap: face the input direction immediately */
                             player->rotation.vy = Q12_ANGLE_NORM_U(targetYaw + Q12_ANGLE(360.0f));
                         } else {
-                            /* COSMETIC ONLY: the mesh slews toward the travel direction at
-                             * ~900 deg/s so a reversal reads as a spin rather than a pop.
+                            /* COSMETIC ONLY: the mesh eases toward the travel direction.
                              * It must never gate movement — see the g_Player_IsMovingForward
-                             * assignment below. */
+                             * assignment below. A flat 900 deg/s finished a 45 deg diagonal
+                             * change in a frame and a half, which read as a snap on a
+                             * keyboard (and swung the flashlight with it): each 30 fps frame
+                             * now closes a quarter of what is left, so a diagonal settles over
+                             * about a third of a second, still capped at 900 deg/s so a
+                             * reversal spins rather than drifts. */
+                            const float frames = (float)g_DeltaTime / (float)TIMESTEP_30_FPS;
                             q3_12 diff   = Math_AngleNormalizeSigned(targetYaw - player->rotation.vy);
                             q3_12 turn2d = TIMESTEP_SCALE_30_FPS(g_DeltaTime, Q12_ANGLE(30.0f));
-                            q3_12 step   = diff;
+                            q3_12 step   = (q3_12)((float)diff * (1.0f - powf(0.75f, frames)));
+                            if (step == 0) step = (diff > 0) - (diff < 0);
                             if (step >  turn2d) step =  turn2d;
                             if (step < -turn2d) step = -turn2d;
                             player->rotation.vy = Q12_ANGLE_NORM_U(player->rotation.vy + step + Q12_ANGLE(360.0f));
