@@ -2058,6 +2058,16 @@ else if (strcmp(key, "enable_plugins") == 0)
         PcConfig_SaveKeyValue("config_version", vbuf);
     }
 
+    /* control_2d_snap was folded into 2D Turn Speed: its top, 400%, faces the
+     * new direction at once. A config that asked for snap keeps it. */
+    if (g_PcConfig.control2dSnap)
+    {
+        g_PcConfig.control2dSnap      = 0;
+        g_PcConfig.control2dTurnSpeed = 400;
+        PcConfig_SaveKeyValue("control_2d_turn_speed", "400");
+        PcConfig_SaveKeyValue("control_2d_snap", "0");
+    }
+
     /* Before ray_tracing existed, an effect being on was ray tracing being on;
      * a launcher of that time still writes only the effects. */
     if (!s_sawRayTracing && (g_PcConfig.rtShadows || g_PcConfig.rtReflections || g_PcConfig.rtAo || g_PcConfig.rtGi))

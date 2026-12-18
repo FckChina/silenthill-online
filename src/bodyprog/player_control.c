@@ -2366,8 +2366,9 @@ void Player_LogicUpdate(s_SubCharacter* player, s_PlayerExtra* extra, GsCOORDINA
                         s_2dTravelYaw  = targetYaw;
                         s_2dHaveTravel = 1;
 
-                        if (g_PcConfig.control2dSnap) {
-                            /* snap: face the input direction immediately */
+                        if (g_PcConfig.control2dTurnSpeed >= 400) {
+                            /* 2D Turn Speed's top: face the input direction at once */
+                            s_2dTurnVel = 0.0f;
                             player->rotation.vy = Q12_ANGLE_NORM_U(targetYaw + Q12_ANGLE(360.0f));
                         } else {
                             /* COSMETIC ONLY: the mesh eases toward the travel direction.
@@ -2378,14 +2379,14 @@ void Player_LogicUpdate(s_SubCharacter* player, s_PlayerExtra* extra, GsCOORDINA
                              * now closes a quarter of what is left, so a diagonal settles over
                              * about a third of a second, still capped at 900 deg/s so a
                              * reversal spins rather than drifts. Both scale with
-                             * control_2d_turn_speed; at 400% a frame closes it all.
+                             * control_2d_turn_speed (400% snaps, above).
                              * control_2d_turn_smoothing then has the turn rate itself
                              * catch up with that over a few frames, so a turn winds up
                              * instead of starting at full rate (the sequels' camera mods
                              * turn this way). The ease-out above is the wind-down. */
                             const float frames  = (float)g_DeltaTime / (float)TIMESTEP_30_FPS;
                             const float speed   = (float)g_PcConfig.control2dTurnSpeed / 100.0f;
-                            const float keep    = (speed >= 4.0f) ? 0.0f : (1.0f - 0.25f * speed);
+                            const float keep    = 1.0f - 0.25f * speed;
                             const float velKeep = 0.9f * (float)g_PcConfig.control2dTurnSmoothing / 100.0f;
                             const float cap     = (float)Q12_ANGLE(30.0f) * speed;
                             q3_12 diff   = Math_AngleNormalizeSigned(targetYaw - player->rotation.vy);

@@ -515,13 +515,12 @@ static const QoRowDef* qo_gfx1b_page(int* count)
 
 static int qo_held_step(void);
 
-/* 2D Turn Speed only does something while 2D control turns Harry into the
- * direction (not snapping him to it). */
+/* The 2D turn rows only do something under 2D control. */
 static const QoRowDef* qo_controls_page(int* count)
 {
     static QoRowDef s_rows[sizeof(s_pageControls) / sizeof(s_pageControls[0])];
     static int      s_lastShow = -1;
-    const int       show = g_PcConfig.control2d && !g_PcConfig.control2dSnap;
+    const int       show = g_PcConfig.control2d;
     int             i, n = 0;
 
     for (i = 0; i < (int)(sizeof(s_pageControls) / sizeof(s_pageControls[0])); i++)
