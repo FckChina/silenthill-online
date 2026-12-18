@@ -559,7 +559,8 @@ static void Mc_GlInit(void)
         "#endif\n"
         "varying vec2 v_uv;\n"
         "uniform sampler2D u_tex;\n"
-        "void main() { gl_FragColor = texture2D(u_tex, v_uv); }\n";
+        "uniform float u_fade;\n"
+        "void main() { vec4 c = texture2D(u_tex, v_uv); gl_FragColor = vec4(c.rgb, c.a * u_fade); }\n";
     static const float quad[6][4] = {
         { -1.0f,  1.0f, 0.0f, 0.0f }, { -1.0f, -1.0f, 0.0f, 1.0f }, {  1.0f,  1.0f, 1.0f, 0.0f },
         {  1.0f,  1.0f, 1.0f, 0.0f }, { -1.0f, -1.0f, 0.0f, 1.0f }, {  1.0f, -1.0f, 1.0f, 1.0f },
@@ -696,6 +697,12 @@ void Pc_MouseCursor_GlDraw(void)
     glBlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
     glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     glUseProgram(s_glProg);
+    {
+        /* The pointer is over the frame, not in it: it goes with the screen
+         * when the game fades, as everything in the frame does. */
+        extern float Pc_ScreenFadeAmount(void);
+        glUniform1f(glGetUniformLocation(s_glProg, "u_fade"), 1.0f - Pc_ScreenFadeAmount());
+    }
     glBindVertexArray(s_glVao);
     glBindTexture(GL_TEXTURE_2D, s_glTex);
     glDrawArrays(GL_TRIANGLES, 0, 6);
