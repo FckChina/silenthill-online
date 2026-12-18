@@ -680,6 +680,10 @@ typedef struct {
      * capped at 900 deg/s; both scale with it. 10..400 (config key:
      * control_2d_turn_speed); default 100. */
     int control2dTurnSpeed;
+    /* How gradually that turn speeds up and slows down, 0..100: 0 = it starts
+     * at full rate, 100 = about two thirds of a second to get going (config
+     * key: control_2d_turn_smoothing); default 35. */
+    int control2dTurnSmoothing;
     /* 1 = Harry pushes the volumetric fog aside as he walks; 0 = only the other
      * characters do (config key: vol_fog_player_wake); default 1. */
     int volFogPlayerWake;

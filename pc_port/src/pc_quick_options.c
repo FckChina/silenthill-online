@@ -82,7 +82,7 @@ enum { QO_X_SHADOW = 0, QO_X_SPEAKERS, QO_X_BGM, QO_X_SFX,
        QO_X_PRESET, QO_X_SDITHER, QO_X_CFGMODE, QO_X_RES, QO_X_BUTTONSPRINT, QO_X_PGXPSNOW,
        QO_X_RTDENOISE, QO_X_VOLFOG, QO_X_VOLFOGDENS, QO_X_LETTERBOX,
        QO_X_VOLFOGIN, QO_X_VOLFOGNIGHT, QO_X_VOLFOGNDENS, QO_X_CUTHSHIFT, QO_X_AMMOCOUNTER,
-       QO_X_TURN2D, QO_X_VOLFOGWAKE };
+       QO_X_TURN2D, QO_X_VOLFOGWAKE, QO_X_TURN2DSMOOTH };
 extern const char* PcOpt_QuickExtraLabel(int which, char* buf, int bufsz);
 extern void        PcOpt_QuickExtraAdjust(int which, int dir);
 extern void        PcOpt_QuickViewReset(int mode);
@@ -265,6 +265,7 @@ static const QoRowDef s_pageAudio[] = {
 static const QoRowDef s_pageControls[] = {
     { ROW_OPT,   "control_2d",             0, NULL },
     { ROW_EXTRA, NULL, QO_X_TURN2D,          "2D Turn Speed" },  /* 2D on, snap off: qo_controls_page */
+    { ROW_EXTRA, NULL, QO_X_TURN2DSMOOTH,    "2D Turn Smoothing" },
     { ROW_OPT,   "mouse_sensitivity",      0, NULL },
     { ROW_OPT,   "controller_sensitivity", 0, NULL },
     { ROW_OPT,   "invert_mouse_y",         0, NULL },
@@ -525,7 +526,8 @@ static const QoRowDef* qo_controls_page(int* count)
 
     for (i = 0; i < (int)(sizeof(s_pageControls) / sizeof(s_pageControls[0])); i++)
     {
-        if (s_pageControls[i].kind == ROW_EXTRA && s_pageControls[i].extra == QO_X_TURN2D && !show)
+        if (s_pageControls[i].kind == ROW_EXTRA &&
+            (s_pageControls[i].extra == QO_X_TURN2D || s_pageControls[i].extra == QO_X_TURN2DSMOOTH) && !show)
             continue;
         s_rows[n++] = s_pageControls[i];
     }
@@ -1893,7 +1895,7 @@ static void qo_activate(const QoRowDef* r, int dir)
                 PcConfig_SaveKeyValues(&key, &value, 1);
             } else if (r->extra >= QO_X_SHADER && r->extra < QO_X_SHADER + PC_SHADER_ROWS) {
                 PcShaderLooks_RowAdjust(r->extra - QO_X_SHADER, dir);
-            } else if (r->extra == QO_X_TURN2D) {
+            } else if (r->extra == QO_X_TURN2D || r->extra == QO_X_TURN2DSMOOTH) {
                 PcOpt_QuickExtraAdjust(r->extra, dir * qo_held_step());
             } else {
                 PcOpt_QuickExtraAdjust(r->extra, dir);

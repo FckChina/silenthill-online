@@ -117,6 +117,7 @@ s_PcConfig g_PcConfig = {
     .crosshairHideMelee  = 0, /* 1 = no crosshair unless a gun is equipped */
     .ammoCounter         = 0,
     .control2dTurnSpeed  = 100,
+    .control2dTurnSmoothing = 35,
     .volFogPlayerWake    = 1,
     .cutsceneLetterbox   = 1,
     .autoReload          = 2, /* 0 = reload button only, 1 = after a dry fire, 2 = original (also on aim) */
@@ -1309,6 +1310,11 @@ void PcConfig_Load(const char* path)
         {
             int v = atoi(value);
             g_PcConfig.control2dTurnSpeed = (v < 10) ? 10 : ((v > 400) ? 400 : v);
+        }
+        else if (strcmp(key, "control_2d_turn_smoothing") == 0)
+        {
+            int v = atoi(value);
+            g_PcConfig.control2dTurnSmoothing = (v < 0) ? 0 : ((v > 100) ? 100 : v);
         }
         else if (strcmp(key, "vol_fog_player_wake") == 0)
         {
