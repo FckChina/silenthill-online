@@ -675,6 +675,14 @@ typedef struct {
     /* Loaded and spare rounds in the bottom-right corner while aiming a gun,
      * in the game's font. Off by default. (config key: ammo_counter) */
     int ammoCounter;
+    /* How fast Harry turns to face the way he is pushed under 2D control, in
+     * percent: 100 = each 30 fps frame closes a quarter of the angle left,
+     * capped at 900 deg/s; both scale with it. 10..400 (config key:
+     * control_2d_turn_speed); default 100. */
+    int control2dTurnSpeed;
+    /* 1 = Harry pushes the volumetric fog aside as he walks; 0 = only the other
+     * characters do (config key: vol_fog_player_wake); default 1. */
+    int volFogPlayerWake;
 
     /* 0 = cutscenes play without the black bars at the top and bottom; the
      * scene runs exactly as with them. (config key: cutscene_letterbox) */

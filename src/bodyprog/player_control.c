@@ -2376,11 +2376,14 @@ void Player_LogicUpdate(s_SubCharacter* player, s_PlayerExtra* extra, GsCOORDINA
                              * keyboard (and swung the flashlight with it): each 30 fps frame
                              * now closes a quarter of what is left, so a diagonal settles over
                              * about a third of a second, still capped at 900 deg/s so a
-                             * reversal spins rather than drifts. */
+                             * reversal spins rather than drifts. Both scale with
+                             * control_2d_turn_speed; at 400% a frame closes it all. */
                             const float frames = (float)g_DeltaTime / (float)TIMESTEP_30_FPS;
+                            const float speed  = (float)g_PcConfig.control2dTurnSpeed / 100.0f;
+                            const float keep   = (speed >= 4.0f) ? 0.0f : (1.0f - 0.25f * speed);
                             q3_12 diff   = Math_AngleNormalizeSigned(targetYaw - player->rotation.vy);
-                            q3_12 turn2d = TIMESTEP_SCALE_30_FPS(g_DeltaTime, Q12_ANGLE(30.0f));
-                            q3_12 step   = (q3_12)((float)diff * (1.0f - powf(0.75f, frames)));
+                            q3_12 turn2d = (q3_12)((float)TIMESTEP_SCALE_30_FPS(g_DeltaTime, Q12_ANGLE(30.0f)) * speed);
+                            q3_12 step   = (q3_12)((float)diff * (1.0f - powf(keep, frames)));
                             if (step == 0) step = (diff > 0) - (diff < 0);
                             if (step >  turn2d) step =  turn2d;
                             if (step < -turn2d) step = -turn2d;
