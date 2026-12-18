@@ -230,6 +230,37 @@ void func_8008D78C(void) // 0x8008D78C
     func_8008D990(var1, D_800C4818.field_A, &D_800C4818.field_C, D_800C4818.field_1C, D_800C4818.field_20);
 }
 
+#ifdef SH_PC_PORT
+/* The other half of the PSX readback: the seed pixel sits on the lens, and the
+ * lens is on Harry's chest, so Harry's own body covers it whenever his chest
+ * faces away from the camera. The facing test above follows the beam, which
+ * Flashlight Follows Aim and the 2D turn can point at the camera while his
+ * chest faces away, and the flare then drew through his back. 0..4096: how
+ * much of the lens his body leaves in view, from which way his chest faces
+ * relative to the camera. */
+static s32 Pc_FlareBodyVisible(void)
+{
+    const s_SubCharacter* hero = &g_SysWork.playerWork.player;
+    const q3_12           yaw  = hero->rotation.vy;
+    MATRIX                mAxis, mChest;
+    s32                   nearer, off;
+
+    Vw_WorldScreenMatrixAtPositionGet(&mAxis, hero->position.vx, g_WorldEnvWork.field_60.vy, hero->position.vz);
+    Vw_WorldScreenMatrixAtPositionGet(&mChest, hero->position.vx + Q12_MULT(Math_Sin(yaw), Q12(0.25f)),
+                                      g_WorldEnvWork.field_60.vy,
+                                      hero->position.vz + Q12_MULT(Math_Cos(yaw), Q12(0.25f)));
+    off    = Q8(0.25f);
+    nearer = mAxis.t[2] - mChest.t[2];
+    /* Fully in view from a quarter turn off the camera inwards (cos 0.25),
+     * gone once the chest is side-on. */
+    if (nearer <= 0)
+        return 0;
+    if (nearer * 4 >= off)
+        return Q12(1.0f);
+    return (nearer << 14) / off;
+}
+#endif
+
 s32 func_8008D850(void) // 0x8008D850
 {
 #ifdef SH_PC_PORT
@@ -293,11 +324,10 @@ s32 func_8008D850(void) // 0x8008D850
          * reference. The raw cosine restores the smooth fade, and full strength
          * with the ray star now only arrives as the light turns to face the
          * camera, which is what hardware does. */
-        if (deltaZ >= stepLen)
         {
-            return Q12(1.0f);
+            s32 facing = (deltaZ >= stepLen) ? Q12(1.0f) : ((deltaZ << 12) / stepLen);
+            return (facing * Pc_FlareBodyVisible()) >> 12;
         }
-        return (deltaZ << 12) / stepLen;
     }
 #else
     s16 rectX;
@@ -461,7 +491,19 @@ void func_8008D990(s32 arg0, q19_12 arg1, VECTOR3* arg2, s32 arg3, s32 arg4) // 
     poly = (POLY_FT4*)GsOUT_PACKET_P;
 
     temp_s7 = &g_OrderingTable0[g_ActiveBufferIdx].org[1];
+#ifdef SH_PC_PORT
+    /* Hidden flare: sorted at the lens's depth so whatever is nearer paints
+     * over it, Harry's own body above all. Characters bucket their depth >> 1
+     * (func_80057090's shift), and >> 3 put the lens four times nearer than his
+     * back, so the halo painted through him whenever the lens faced away. */
+    {
+        s32 otz = arg2->vz >> 1;
+        otz     = (otz < 1) ? 1 : ((otz > ORDERING_TABLE_SIZE - 9) ? ORDERING_TABLE_SIZE - 9 : otz);
+        temp_s2 = &g_OrderingTable0[g_ActiveBufferIdx].org[otz];
+    }
+#else
     temp_s2 = &g_OrderingTable0[g_ActiveBufferIdx].org[arg2->vz >> 3];
+#endif
 
     SetPolyFT4(poly);
 
