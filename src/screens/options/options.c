@@ -660,13 +660,35 @@ static int PcOpt_ValIndex(const s_PcOpt* e)
     return 0;
 }
 
+/* The resolution the game is shown at. Exclusive fullscreen can only use a
+ * mode the display has: most have no 320x240 and run it at 640x480, and the
+ * menus said 320x240 while the dither list showed 640x480 (issue #257). */
+static const char* PcOpt_ResolutionShown(char* buf, int bufsz)
+{
+    int w = g_PcConfig.windowWidth, h = g_PcConfig.windowHeight;
+
+    if (g_PcConfig.fullscreen == 1)
+    {
+        extern void PsyX_GetPresentSize(int* w, int* h);
+        int         pw = 0, ph = 0;
+
+        PsyX_GetPresentSize(&pw, &ph);
+        if (pw > 0 && ph > 0)
+        {
+            w = pw;
+            h = ph;
+        }
+    }
+    snprintf(buf, bufsz, "%dx%d", w, h);
+    return buf;
+}
+
 static const char* PcOpt_ValueLabel(const s_PcOpt* e, char* buf, int bufsz)
 {
     if (e->kind == PCK_RES) {
         if (g_PcConfig.nativeResolution)
             return "Native_PSX";
-        snprintf(buf, bufsz, "%dx%d", g_PcConfig.windowWidth, g_PcConfig.windowHeight);
-        return buf;
+        return PcOpt_ResolutionShown(buf, bufsz);
     }
     if (e->kind == PCK_SLIDER) {
         snprintf(buf, bufsz, "%.2f", e->ffield ? *e->ffield : 0.0f);
@@ -1127,8 +1149,7 @@ const char* PcOpt_QuickExtraLabel(int which, char* buf, int bufsz)
     case QO_X_RES:
         if (g_PcConfig.nativeResolution)
             return Pc_LangQuick("Native PSX");
-        snprintf(buf, bufsz, "%dx%d", g_PcConfig.windowWidth, g_PcConfig.windowHeight);
-        return buf;
+        return PcOpt_ResolutionShown(buf, bufsz);
     case QO_X_CFGMODE:
         return Pc_LangQuick(g_PcConfig.simpleMode ? "Simple" : "Advanced");
     case QO_X_FLASHAIM: {
