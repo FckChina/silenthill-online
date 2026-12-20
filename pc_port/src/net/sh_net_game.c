@@ -1771,7 +1771,8 @@ void ShNet_GameTick(void)
     /* The host's word on the game, for S_WORLD. */
     ShSession_RequestWorldFlags((g_PcConfig.onlineCoopLiving ? SHSESSION_WF_LIVING : 0) |
                                 ((g_PcConfig.onlineSyncConsumables + 1) << SHSESSION_WF_SYNC_SHIFT) |
-                                ((g_PcConfig.onlineKeepItems + 1) << SHSESSION_WF_KEEP_SHIFT));
+                                ((g_PcConfig.onlineKeepItems + 1) << SHSESSION_WF_KEEP_SHIFT) |
+                                (g_PcConfig.nightmareMode ? SHSESSION_WF_NIGHTMARE : 0));
 
     /* A partner's skin needs its own skeleton proportions to draw right;
      * load them off the disc the moment a partner shows up wearing one. */
