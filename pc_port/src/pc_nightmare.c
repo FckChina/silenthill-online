@@ -1,6 +1,7 @@
 #include "pc_nightmare.h"
 #include "pc_config.h"
 #include "sh_net_session.h"
+#include "sh_log.h"
 #include "game.h"
 #include "bodyprog/bodyprog.h"
 #include "bodyprog/gfx/map_effects.h"
@@ -13,7 +14,8 @@ extern int            g_PcNightOverride;
 /* Live prototype toggle (default ON; press F8 to toggle ON/OFF in-game). */
 int g_PcNightmareAtmos = 1;
 
-static s32 s_lastMapIdx = -1;
+static s32    s_lastMapIdx = -1;
+static q19_12 s_prevHp     = 0;
 
 int PcNightmare_ShouldRain(s32 mapIdx)
 {
@@ -147,6 +149,50 @@ void PcNightmare_OnUpdate(void)
         {
             Game_TurnFlashlightOn();
         }
+
+        s_prevHp = g_SysWork.playerWork.player.health;
+    }
+    else if (g_GameWork.gameState == GameState_InventoryScreen ||
+             g_GameWork.gameState == GameState_PaperMapScreen)
+    {
+        /* Live inventory & paper map in Nightmare: world does NOT pause!
+         * PaperMapScreen can tick faster than gameplay, so throttle NPC ticks
+         * to ~30 Hz there to avoid sped-up enemy flaps/animations. */
+        extern void Game_NpcUpdate(void);
+        extern void func_80066E7C(void);
+        extern void Screen_Init(s32 width, bool isInterlaced);
+        if (g_GameWork.gameState == GameState_PaperMapScreen)
+        {
+            static u32 s_lastMapNpcMs = 0;
+            u32 nowMs = SDL_GetTicks();
+            if (nowMs - s_lastMapNpcMs >= 33u)
+            {
+                s_lastMapNpcMs = nowMs;
+                Game_NpcUpdate();
+            }
+        }
+        else
+        {
+            Game_NpcUpdate();
+        }
+
+        q19_12 curHp = g_SysWork.playerWork.player.health;
+        q19_12 pendingDmg = g_SysWork.playerWork.player.damage.amount;
+        if (pendingDmg > 0 || (s_prevHp > curHp && s_prevHp > 0))
+        {
+            /* Knock player out of inventory/map immediately on hit. */
+            SH_LOG("[NM] hit in menu (state=%d hp %d -> %d pend=%d) -> returning to gameplay",
+                   (int)g_GameWork.gameState, (int)(s_prevHp >> 12), (int)(curHp >> 12), (int)(pendingDmg >> 12));
+            if (g_GameWork.gameState == GameState_PaperMapScreen)
+            {
+                func_80066E7C();
+            }
+            Screen_Init(SCREEN_WIDTH, false);
+            g_GameWork.gameStatePrev = GameState_InGame;
+            Game_StateSetNext(GameState_InGame);
+            g_SysWork.sysState = SysState_Gameplay;
+        }
+        s_prevHp = curHp;
     }
 }
 
