@@ -1298,6 +1298,11 @@ int ShNet_CoopGuestConsole(void)
  * is heard; health matters to a guest too, which runs the monsters around it. */
 int ShNet_CoopEnemyDamagePct(void)
 {
+    extern int g_PcNightmareAtmos;
+    if (g_PcNightmareAtmos)
+    {
+        return 150; /* Calibrated 1.5x co-op Nightmare damage */
+    }
     if (!ShSession_Active() || ShSession_IsHost())
     {
         return g_PcConfig.onlineEnemyDamagePct;
@@ -1307,6 +1312,14 @@ int ShNet_CoopEnemyDamagePct(void)
 
 int ShNet_CoopEnemyHealthPct(void)
 {
+    extern int g_PcNightmareAtmos;
+    if (g_PcNightmareAtmos)
+    {
+        int players = ShSession_Active() ? (ShSession_MemberCount() + 1) : 1;
+        if (players < 1) players = 1;
+        if (players > 4) players = 4;
+        return 125 + (players - 1) * 40; /* 1P: 125%, 2P: 165%, 3P: 205%, 4P: 245% */
+    }
     if (!ShSession_Active() || ShSession_IsHost())
     {
         return g_PcConfig.onlineEnemyHealthPct;
