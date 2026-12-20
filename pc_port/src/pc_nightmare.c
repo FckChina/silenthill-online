@@ -11,6 +11,26 @@
 
 extern s_WorldEnvWork g_WorldEnvWork;
 extern int            g_PcNightOverride;
+extern int            g_cfg_psxDither;
+
+static int s_nmSavedDither = -1;
+
+static void PcNightmare_ApplyDither(int nightmareOn)
+{
+    if (nightmareOn)
+    {
+        if (s_nmSavedDither < 0)
+        {
+            s_nmSavedDither = g_cfg_psxDither;
+        }
+        g_cfg_psxDither = 0;
+    }
+    else if (s_nmSavedDither >= 0)
+    {
+        g_cfg_psxDither = s_nmSavedDither;
+        s_nmSavedDither = -1;
+    }
+}
 
 /* Live prototype toggle (default ON; press F8 to toggle ON/OFF in-game). */
 int g_PcNightmareAtmos = 1;
@@ -130,6 +150,7 @@ void PcNightmare_ApplyAtmosphere(void)
 
     /* 1b. Otherworld/Shadow Stalker creature variants. */
     PcNightmare_ApplyCreatures(1);
+    PcNightmare_ApplyDither(1);
 
     /* 2. Rain (only on exteriors & Otherworld maps; dry inside normal interiors). */
     {
@@ -184,6 +205,7 @@ void PcNightmare_OnUpdate(void)
         g_PcNightOverride        = g_PcNightmareAtmos;
         s_lastMapIdx             = -1;
         PcNightmare_ApplyCreatures(g_PcNightmareAtmos);
+        PcNightmare_ApplyDither(g_PcNightmareAtmos);
         if (g_GameWork.gameState == GameState_InGame)
         {
             Gfx_MapEffectsAssign(&g_MapOverlayHdr);
@@ -208,6 +230,7 @@ void PcNightmare_OnUpdate(void)
 
         /* Keep darkness + fog active every frame (so map scripts can't turn fog off). */
         g_PcNightOverride = 1;
+        PcNightmare_ApplyDither(1);
         if (!g_WorldEnvWork.isFogEnabled)
         {
             WorldEnv_FogParamsSet(true, 14, 18, 26);
