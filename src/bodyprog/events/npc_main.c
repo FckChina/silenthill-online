@@ -956,7 +956,19 @@ void Game_NpcUpdate(void) // 0x80038354
 #ifdef SH_PC_PORT
                 Pc_NetNpc_BeginUpdate(k, boneCoords); /* co-op host: record the pose this AI sets */
 #endif
+#ifdef SH_PC_PORT
+                extern int PcNightmare_NpcSpeedPct(int charaId);
+                s32 nmSavedDt = g_DeltaTime;
+                int nmSpdPct  = PcNightmare_NpcSpeedPct((int)npc->model.charaId);
+                if (nmSpdPct != 100)
+                {
+                    g_DeltaTime = (s32)(((long long)g_DeltaTime * nmSpdPct) / 100);
+                }
+#endif
                 g_MapOverlayHdr.charaUpdateFuncs[npc->model.charaId](npc, g_CharaModelAnimsData[animDataInfoIdx].activeAnmHdr, boneCoords);
+#ifdef SH_PC_PORT
+                g_DeltaTime = nmSavedDt;
+#endif
 #ifdef SH_PC_PORT
                 /* Randomizer enemy-HP scale: the AI update above sets an enemy's
                  * health on its first tick; latch + multiply once (no-op off). */

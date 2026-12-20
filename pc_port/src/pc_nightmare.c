@@ -190,6 +190,39 @@ int PcNightmare_CreatureSfxPitchPct(int sfxId, int posValid, const VECTOR3* pos)
     return 100;
 }
 
+int PcNightmare_NpcSpeedPct(int charaId)
+{
+    if (!g_PcNightmareAtmos)
+    {
+        return 100;
+    }
+
+    switch ((e_CharaId)charaId)
+    {
+        case Chara_GreyChild:
+            return 180;
+
+        case Chara_AirScreamer:
+        case Chara_NightFlutter:
+        case Chara_Groaner:
+        case Chara_Wormhead:
+        case Chara_Mumbler:
+        case Chara_Stalker:
+        case Chara_LarvalStalker:
+        case Chara_Romper:
+        case Chara_PuppetNurse:
+        case Chara_PuppetDoctor:
+        case Chara_Creeper:
+        case Chara_Bloodsucker:
+        case Chara_HangedScratcher:
+            return 130;
+
+        /* Bosses & humans stay at 100%. */
+        default:
+            return 100;
+    }
+}
+
 int PcNightmare_ShouldRain(s32 mapIdx)
 {
     switch ((e_MapIdx)mapIdx)
