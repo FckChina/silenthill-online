@@ -98,11 +98,6 @@ static void PcNightmare_ApplyCreatures(int enable)
     }
 }
 
-void PcNightmare_LogDmg(s32 before, s32 after, s32 pct)
-{
-    SH_LOG("[NM] dmg %d -> %d (pct=%d%%)", before >> 12, after >> 12, pct);
-}
-
 int PcNightmare_ShouldRain(s32 mapIdx)
 {
     switch ((e_MapIdx)mapIdx)
@@ -267,8 +262,6 @@ void PcNightmare_OnUpdate(void)
                         npc->health     = (q19_12)(((long long)before * pct) / 100);
                         s_soloScaled[k] = 1;
                         s_soloChara[k]  = npc->model.charaId;
-                        SH_LOG("[NM] solo hp slot=%d chara=%d %d -> %d (pct=%d%%)",
-                               k, (int)npc->model.charaId, before >> 12, npc->health >> 12, pct);
                     }
                 }
             }
@@ -305,8 +298,6 @@ void PcNightmare_OnUpdate(void)
         if (pendingDmg > 0 || (s_prevHp > curHp && s_prevHp > 0))
         {
             /* Knock player out of inventory/map immediately on hit. */
-            SH_LOG("[NM] hit in menu (state=%d hp %d -> %d pend=%d) -> returning to gameplay",
-                   (int)g_GameWork.gameState, (int)(s_prevHp >> 12), (int)(curHp >> 12), (int)(pendingDmg >> 12));
             if (g_GameWork.gameState == GameState_PaperMapScreen)
             {
                 func_80066E7C();

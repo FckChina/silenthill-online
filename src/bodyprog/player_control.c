@@ -11179,11 +11179,6 @@ void Player_ReceiveDamage(s_SubCharacter* player, s_PlayerExtra* extra) // 0x800
                 q19_12 before = player->damage.amount;
                 int    pct    = ShNet_CoopEnemyDamagePct();
                 player->damage.amount = (q19_12)(((long long)before * pct) / 100);
-                if (g_PcNightmareAtmos && before > 0)
-                {
-                    extern void PcNightmare_LogDmg(s32 before, s32 after, s32 pct);
-                    PcNightmare_LogDmg((s32)before, (s32)player->damage.amount, pct);
-                }
             }
         }
 #endif
