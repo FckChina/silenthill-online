@@ -4,6 +4,7 @@
 #include "sh_log.h"
 #include "game.h"
 #include "bodyprog/bodyprog.h"
+#include "bodyprog/sound/sound_system.h"
 #include "bodyprog/gfx/map_effects.h"
 #include "bodyprog/gfx/world.h"
 #include "main/fileinfo.h"
@@ -14,6 +15,26 @@ extern int            g_PcNightOverride;
 extern int            g_cfg_psxDither;
 
 static int s_nmSavedDither = -1;
+static int s_nmSavedReverb = -1;
+
+static void PcNightmare_ApplyReverb(int nightmareOn)
+{
+    extern int  PcNightmare_GetReverbDepth(void);
+    extern void PcNightmare_SetReverbDepth(int depth);
+    if (nightmareOn)
+    {
+        if (s_nmSavedReverb < 0)
+        {
+            s_nmSavedReverb = PcNightmare_GetReverbDepth();
+        }
+        PcNightmare_SetReverbDepth(20);
+    }
+    else if (s_nmSavedReverb >= 0)
+    {
+        PcNightmare_SetReverbDepth(s_nmSavedReverb);
+        s_nmSavedReverb = -1;
+    }
+}
 
 static void PcNightmare_ApplyDither(int nightmareOn)
 {
@@ -98,6 +119,77 @@ static void PcNightmare_ApplyCreatures(int enable)
     }
 }
 
+static int PcNightmare_IsCreatureSfx(int sfxId)
+{
+    switch (sfxId)
+    {
+        /* AirScreamer / NightFlutter */
+        case 1313:
+        case 1316:
+        case 1376:
+        case 1377:
+        case 1378:
+        case 1379:
+        case 1380:
+        case 1381:
+        case 1382:
+        case 1383:
+        case 1590:
+        /* Groaner / Wormhead */
+        case 1406:
+        case 1409:
+        case 1410:
+        case 1411:
+        case 1413:
+        case 1414:
+        /* Stalker / GreyChild / Mumbler / LarvalStalker */
+        case 1363:
+        case 1364:
+        case 1365:
+        case 1366:
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+int PcNightmare_CreatureSfxPitchPct(int sfxId, int posValid, const VECTOR3* pos)
+{
+    if (!g_PcNightmareAtmos || !posValid || !pos || !PcNightmare_IsCreatureSfx(sfxId))
+    {
+        return 100;
+    }
+
+    for (int i = 0; i < NPC_COUNT_MAX; i++)
+    {
+        const s_SubCharacter* npc = &g_SysWork.npcs[i];
+        if (npc->model.charaId == Chara_None || npc->model.charaId == Chara_Harry)
+        {
+            continue;
+        }
+        if (npc->position.vx == pos->vx &&
+            npc->position.vy == pos->vy &&
+            npc->position.vz == pos->vz)
+        {
+            switch (npc->model.charaId)
+            {
+                case Chara_AirScreamer:
+                case Chara_NightFlutter:
+                case Chara_Groaner:
+                case Chara_Wormhead:
+                case Chara_GreyChild:
+                case Chara_Mumbler:
+                case Chara_Stalker:
+                case Chara_LarvalStalker:
+                    return 72;
+                default:
+                    return 100;
+            }
+        }
+    }
+    return 100;
+}
+
 int PcNightmare_ShouldRain(s32 mapIdx)
 {
     switch ((e_MapIdx)mapIdx)
@@ -146,6 +238,7 @@ void PcNightmare_ApplyAtmosphere(void)
     /* 1b. Otherworld/Shadow Stalker creature variants. */
     PcNightmare_ApplyCreatures(1);
     PcNightmare_ApplyDither(1);
+    PcNightmare_ApplyReverb(1);
 
     /* 2. Rain (only on exteriors & Otherworld maps; dry inside normal interiors). */
     {
@@ -201,6 +294,7 @@ void PcNightmare_OnUpdate(void)
         s_lastMapIdx             = -1;
         PcNightmare_ApplyCreatures(g_PcNightmareAtmos);
         PcNightmare_ApplyDither(g_PcNightmareAtmos);
+        PcNightmare_ApplyReverb(g_PcNightmareAtmos);
         if (g_GameWork.gameState == GameState_InGame)
         {
             Gfx_MapEffectsAssign(&g_MapOverlayHdr);
@@ -226,6 +320,7 @@ void PcNightmare_OnUpdate(void)
         /* Keep darkness + fog active every frame (so map scripts can't turn fog off). */
         g_PcNightOverride = 1;
         PcNightmare_ApplyDither(1);
+        PcNightmare_ApplyReverb(1);
         if (!g_WorldEnvWork.isFogEnabled)
         {
             WorldEnv_FogParamsSet(true, 14, 18, 26);
