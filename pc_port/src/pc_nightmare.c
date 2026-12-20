@@ -53,8 +53,8 @@ static void PcNightmare_ApplyDither(int nightmareOn)
     }
 }
 
-/* Live prototype toggle (default ON; press F8 to toggle ON/OFF in-game). */
-int g_PcNightmareAtmos = 1;
+/* Live toggle (OFF by default; enabled by selecting NIGHTMARE or pressing F8). */
+int g_PcNightmareAtmos = 0;
 
 static s32    s_lastMapIdx = -1;
 static q19_12 s_prevHp     = 0;
