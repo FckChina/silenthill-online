@@ -880,8 +880,8 @@ static void ShNetG_CtrlTick(void)
         unsigned char r[5 + SHNET_CONSUMABLE_COUNT];
         int           k;
         r[0] = SHNET_CTRL_RULES;
-        r[1] = (unsigned char)(g_PcConfig.onlineEnemyDamagePct / 25);
-        r[2] = (unsigned char)(g_PcConfig.onlineEnemyHealthPct / 25);
+        r[1] = (unsigned char)(ShNet_CoopEnemyDamagePct() / 25);
+        r[2] = (unsigned char)(ShNet_CoopEnemyHealthPct() / 25);
         r[3] = (unsigned char)g_PcConfig.onlineSyncConsumables;
         r[4] = (unsigned char)g_PcConfig.onlineKeepItems;
         for (k = 0; k < SHNET_CONSUMABLE_COUNT; k++)

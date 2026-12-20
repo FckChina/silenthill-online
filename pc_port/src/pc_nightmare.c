@@ -6,6 +6,7 @@
 #include "bodyprog/bodyprog.h"
 #include "bodyprog/gfx/map_effects.h"
 #include "bodyprog/gfx/world.h"
+#include "main/fileinfo.h"
 #include <SDL.h>
 
 extern s_WorldEnvWork g_WorldEnvWork;
@@ -16,6 +17,71 @@ int g_PcNightmareAtmos = 1;
 
 static s32    s_lastMapIdx = -1;
 static q19_12 s_prevHp     = 0;
+
+static const e_CharaId s_nmShadowIds[6] = {
+    Chara_AirScreamer,
+    Chara_Groaner,
+    Chara_GreyChild,
+    Chara_Mumbler,
+    Chara_Stalker,
+    Chara_LarvalStalker
+};
+static s_CharaFileInfo s_nmOrigCharaInfo[6];
+static int             s_nmCharaSaved = 0;
+
+static void PcNightmare_ApplyCreatures(int enable)
+{
+    if (!s_nmCharaSaved)
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            s_nmOrigCharaInfo[i] = CHARA_FILE_INFOS[s_nmShadowIds[i]];
+        }
+        s_nmCharaSaved = 1;
+    }
+
+    if (enable)
+    {
+        /* Air Screamer -> Night Flutter (same FILE_ANIM_BIRD_ANM) */
+        CHARA_FILE_INFOS[Chara_AirScreamer].modelFileIdx       = FILE_CHARA_BD2_ILM;
+        CHARA_FILE_INFOS[Chara_AirScreamer].textureFileIdx     = FILE_CHARA_BD2_TIM;
+        CHARA_FILE_INFOS[Chara_AirScreamer].materialBlendMode  = BlendMode_Subtractive;
+
+        /* Groaner -> Wormhead (same FILE_ANIM_DOG_ANM) */
+        CHARA_FILE_INFOS[Chara_Groaner].modelFileIdx           = FILE_CHARA_DG2_ILM;
+        CHARA_FILE_INFOS[Chara_Groaner].textureFileIdx         = FILE_CHARA_DG2_TIM;
+        CHARA_FILE_INFOS[Chara_Groaner].materialBlendMode      = BlendMode_Subtractive;
+
+        /* Grey Child / Mumbler / Stalker -> Shadow Stalker (same FILE_ANIM_CLD2_ANM) */
+        CHARA_FILE_INFOS[Chara_GreyChild].modelFileIdx         = FILE_CHARA_CLD2_ILM;
+        CHARA_FILE_INFOS[Chara_GreyChild].textureFileIdx       = FILE_CHARA_CLD2_TIM;
+        CHARA_FILE_INFOS[Chara_GreyChild].materialBlendMode    = BlendMode_Subtractive;
+
+        CHARA_FILE_INFOS[Chara_Mumbler].modelFileIdx           = FILE_CHARA_CLD2_ILM;
+        CHARA_FILE_INFOS[Chara_Mumbler].textureFileIdx         = FILE_CHARA_CLD2_TIM;
+        CHARA_FILE_INFOS[Chara_Mumbler].materialBlendMode      = BlendMode_Subtractive;
+
+        CHARA_FILE_INFOS[Chara_Stalker].modelFileIdx           = FILE_CHARA_CLD2_ILM;
+        CHARA_FILE_INFOS[Chara_Stalker].textureFileIdx         = FILE_CHARA_CLD2_TIM;
+        CHARA_FILE_INFOS[Chara_Stalker].materialBlendMode      = BlendMode_Subtractive;
+
+        CHARA_FILE_INFOS[Chara_LarvalStalker].modelFileIdx     = FILE_CHARA_CLD1_ILM;
+        CHARA_FILE_INFOS[Chara_LarvalStalker].textureFileIdx   = FILE_CHARA_CLD1_TIM;
+        CHARA_FILE_INFOS[Chara_LarvalStalker].materialBlendMode = BlendMode_Subtractive;
+    }
+    else
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            CHARA_FILE_INFOS[s_nmShadowIds[i]] = s_nmOrigCharaInfo[i];
+        }
+    }
+}
+
+void PcNightmare_LogDmg(s32 before, s32 after, s32 pct)
+{
+    SH_LOG("[NM] dmg %d -> %d (pct=%d%%)", before >> 12, after >> 12, pct);
+}
 
 int PcNightmare_ShouldRain(s32 mapIdx)
 {
@@ -61,6 +127,9 @@ void PcNightmare_ApplyAtmosphere(void)
 
     /* 1. Darkness + flashlight (force night presets via upstream's override). */
     g_PcNightOverride = 1;
+
+    /* 1b. Otherworld/Shadow Stalker creature variants. */
+    PcNightmare_ApplyCreatures(1);
 
     /* 2. Rain (only on exteriors & Otherworld maps; dry inside normal interiors). */
     {
@@ -110,10 +179,11 @@ void PcNightmare_OnUpdate(void)
 
     if (f8Now && !s_f8Prev)
     {
-        g_PcNightmareAtmos      = !g_PcNightmareAtmos;
+        g_PcNightmareAtmos       = !g_PcNightmareAtmos;
         g_PcConfig.nightmareMode = g_PcNightmareAtmos;
-        g_PcNightOverride       = g_PcNightmareAtmos;
-        s_lastMapIdx            = -1;
+        g_PcNightOverride        = g_PcNightmareAtmos;
+        s_lastMapIdx             = -1;
+        PcNightmare_ApplyCreatures(g_PcNightmareAtmos);
         if (g_GameWork.gameState == GameState_InGame)
         {
             Gfx_MapEffectsAssign(&g_MapOverlayHdr);
@@ -148,6 +218,37 @@ void PcNightmare_OnUpdate(void)
         if (!g_SysWork.field_2388.isFlashlightOn_15)
         {
             Game_TurnFlashlightOn();
+        }
+
+        /* Solo Nightmare enemy HP scaling (co-op uses sh_net_npc.c directly). */
+        {
+            extern int g_PcCoopGame;
+            extern int ShNet_CoopEnemyHealthPct(void);
+            static u8        s_soloScaled[NPC_COUNT_MAX];
+            static e_CharaId s_soloChara[NPC_COUNT_MAX];
+            if (!g_PcCoopGame)
+            {
+                int pct = ShNet_CoopEnemyHealthPct();
+                for (int k = 0; k < NPC_COUNT_MAX; k++)
+                {
+                    s_SubCharacter* npc = &g_SysWork.npcs[k];
+                    if (npc->model.charaId == Chara_None || npc->health <= 0)
+                    {
+                        s_soloScaled[k] = 0;
+                        s_soloChara[k]  = Chara_None;
+                        continue;
+                    }
+                    if (!s_soloScaled[k] || s_soloChara[k] != npc->model.charaId)
+                    {
+                        q19_12 before   = npc->health;
+                        npc->health     = (q19_12)(((long long)before * pct) / 100);
+                        s_soloScaled[k] = 1;
+                        s_soloChara[k]  = npc->model.charaId;
+                        SH_LOG("[NM] solo hp slot=%d chara=%d %d -> %d (pct=%d%%)",
+                               k, (int)npc->model.charaId, before >> 12, npc->health >> 12, pct);
+                    }
+                }
+            }
         }
 
         s_prevHp = g_SysWork.playerWork.player.health;
