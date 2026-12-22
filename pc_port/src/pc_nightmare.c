@@ -190,7 +190,7 @@ int PcNightmare_CreatureSfxPitchPct(int sfxId, int posValid, const VECTOR3* pos)
     return 100;
 }
 
-int PcNightmare_NpcSpeedPct(int charaId)
+int PcNightmare_NpcSpeedPctEx(int charaId, int health)
 {
     if (!g_PcNightmareAtmos)
     {
@@ -211,6 +211,11 @@ int PcNightmare_NpcSpeedPct(int charaId)
             return g_PcCoopGame ? 115 : 105;
         }
 
+        /* Twinfeeler (mall boss): two speed phases in Nightmare.
+         * Phase 1 (>= 50% HP): 1.2x. Phase 2 (< 50% HP): 1.3x. */
+        case Chara_Twinfeeler:
+            return (health > 0 && health < Q12(1500.0f)) ? 130 : 120;
+
         case Chara_AirScreamer:
         case Chara_NightFlutter:
         case Chara_Mumbler:
@@ -224,10 +229,15 @@ int PcNightmare_NpcSpeedPct(int charaId)
         case Chara_HangedScratcher:
             return 130;
 
-        /* Bosses & humans stay at 100%. */
+        /* Other bosses & humans stay at 100%. */
         default:
             return 100;
     }
+}
+
+int PcNightmare_NpcSpeedPct(int charaId)
+{
+    return PcNightmare_NpcSpeedPctEx(charaId, 0);
 }
 
 int PcNightmare_ShouldRain(s32 mapIdx)
@@ -335,6 +345,11 @@ void PcNightmare_OnUpdate(void)
         PcNightmare_ApplyCreatures(g_PcNightmareAtmos);
         PcNightmare_ApplyDither(g_PcNightmareAtmos);
         PcNightmare_ApplyReverb(g_PcNightmareAtmos);
+        if (!g_PcNightmareAtmos)
+        {
+            extern s_AnimInfo SPLIT_HEAD_ANIM_INFOS[30];
+            SPLIT_HEAD_ANIM_INFOS[19].linkStatus = 0x02;
+        }
         if (g_GameWork.gameState == GameState_InGame)
         {
             Gfx_MapEffectsAssign(&g_MapOverlayHdr);
@@ -397,6 +412,48 @@ void PcNightmare_OnUpdate(void)
                         npc->health     = (q19_12)(((long long)before * pct) / 100);
                         s_soloScaled[k] = 1;
                         s_soloChara[k]  = npc->model.charaId;
+                    }
+                }
+            }
+        }
+
+        /* Split Head (MAP1_S05) starts directly in Phase 2 (SplitHeadControl_5)
+         * in Nightmare, skipping the slow head-butt Phase 1. Also patches
+         * SPLIT_HEAD_ANIM_INFOS[19].linkStatus (0x13 end of anim 9, keyframes
+         * 132..161) from 0x02 (roar) -> 0x16 (WalkForward) so the rare head-shake
+         * loops cleanly back into walking instead of stalling in the roar. */
+        if (g_SavegamePtr->mapIdx == MapIdx_MAP1_S05)
+        {
+            extern s_AnimInfo SPLIT_HEAD_ANIM_INFOS[30];
+            static u32 s_shNextAnim9Ms = 0;
+            u32 nowMs = SDL_GetTicks();
+
+            SPLIT_HEAD_ANIM_INFOS[19].linkStatus = 0x16;
+
+            for (int k = 0; k < NPC_COUNT_MAX; k++)
+            {
+                s_SubCharacter* npc = &g_SysWork.npcs[k];
+                if (npc->model.charaId != Chara_SplitHead || npc->health <= 0)
+                {
+                    continue;
+                }
+                if (npc->model.controlState == 2 /* SplitHeadControl_2 */)
+                {
+                    npc->model.controlState = 5; /* SplitHeadControl_5 (Phase 2) */
+                    npc->properties.splitHead.flags |= (1 << 4); /* SplitHeadFlag_4 */
+                    s_shNextAnim9Ms = nowMs + 8000u;
+                }
+                else if (npc->model.controlState == 5 &&
+                         s_shNextAnim9Ms != 0 && nowMs >= s_shNextAnim9Ms)
+                {
+                    if (ANIM_STATUS_IDX_GET(npc->model.anim.status) == 11)
+                    {
+                        npc->model.anim.status = ANIM_STATUS(9, false); /* keyframes 132..161 */
+                        s_shNextAnim9Ms        = nowMs + 16000u;
+                    }
+                    else
+                    {
+                        s_shNextAnim9Ms = nowMs + 2500u;
                     }
                 }
             }
