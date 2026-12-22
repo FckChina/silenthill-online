@@ -202,10 +202,17 @@ int PcNightmare_NpcSpeedPct(int charaId)
         case Chara_GreyChild:
             return 180;
 
-        case Chara_AirScreamer:
-        case Chara_NightFlutter:
+        /* Wormheads/Groaners: tuned down from 130% so players can break their
+         * 6-12m chase leash in solo, still slightly faster in co-op. */
         case Chara_Groaner:
         case Chara_Wormhead:
+        {
+            extern int g_PcCoopGame;
+            return g_PcCoopGame ? 115 : 105;
+        }
+
+        case Chara_AirScreamer:
+        case Chara_NightFlutter:
         case Chara_Mumbler:
         case Chara_Stalker:
         case Chara_LarvalStalker:
