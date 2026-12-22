@@ -314,48 +314,22 @@ void PcNightmare_ApplyAtmosphere(void)
 
 void PcNightmare_OnUpdate(void)
 {
-    static int s_f8Prev = 0;
-    const Uint8* ks = SDL_GetKeyboardState(NULL);
-    int f8Now = ks && ks[SDL_SCANCODE_F8];
-
-    /* Sync host -> guests via SHSESSION_WF_NIGHTMARE */
-    if (!ShSession_IsHost() && (ShSession_WorldFlags() & SHSESSION_WF_NIGHTMARE))
+    /* Sync host -> guests via SHSESSION_WF_NIGHTMARE (one-way lock: once
+     * Nightmare is selected, it cannot be toggled off mid-run with F8). */
+    if (!ShSession_IsHost())
     {
-        if (!g_PcNightmareAtmos)
+        int want = (ShSession_WorldFlags() & SHSESSION_WF_NIGHTMARE) ? 1 : 0;
+        if (want && !g_PcNightmareAtmos)
         {
             g_PcNightmareAtmos = 1;
             s_lastMapIdx = -1;
         }
     }
-    else if (ShSession_IsHost() && g_PcConfig.nightmareMode)
+    else if (g_PcConfig.nightmareMode && !g_PcNightmareAtmos)
     {
-        if (!g_PcNightmareAtmos)
-        {
-            g_PcNightmareAtmos = 1;
-            s_lastMapIdx = -1;
-        }
+        g_PcNightmareAtmos = 1;
+        s_lastMapIdx = -1;
     }
-
-    if (f8Now && !s_f8Prev)
-    {
-        g_PcNightmareAtmos       = !g_PcNightmareAtmos;
-        g_PcConfig.nightmareMode = g_PcNightmareAtmos;
-        g_PcNightOverride        = g_PcNightmareAtmos;
-        s_lastMapIdx             = -1;
-        PcNightmare_ApplyCreatures(g_PcNightmareAtmos);
-        PcNightmare_ApplyDither(g_PcNightmareAtmos);
-        PcNightmare_ApplyReverb(g_PcNightmareAtmos);
-        if (!g_PcNightmareAtmos)
-        {
-            extern s_AnimInfo SPLIT_HEAD_ANIM_INFOS[30];
-            SPLIT_HEAD_ANIM_INFOS[19].linkStatus = 0x02;
-        }
-        if (g_GameWork.gameState == GameState_InGame)
-        {
-            Gfx_MapEffectsAssign(&g_MapOverlayHdr);
-        }
-    }
-    s_f8Prev = f8Now;
 
     if (!g_PcNightmareAtmos)
     {
