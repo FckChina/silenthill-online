@@ -415,7 +415,7 @@ void PcNightmare_OnUpdate(void)
                 {
                     npc->model.controlState = 5; /* SplitHeadControl_5 (Phase 2) */
                     npc->properties.splitHead.flags |= (1 << 4); /* SplitHeadFlag_4 */
-                    s_shNextAnim9Ms = nowMs + 8000u;
+                    s_shNextAnim9Ms = nowMs + 3500u;
                 }
                 else if (npc->model.controlState == 5 &&
                          s_shNextAnim9Ms != 0 && nowMs >= s_shNextAnim9Ms)
@@ -423,11 +423,11 @@ void PcNightmare_OnUpdate(void)
                     if (ANIM_STATUS_IDX_GET(npc->model.anim.status) == 11)
                     {
                         npc->model.anim.status = ANIM_STATUS(9, false); /* keyframes 132..161 */
-                        s_shNextAnim9Ms        = nowMs + 16000u;
+                        s_shNextAnim9Ms        = nowMs + 8000u;
                     }
                     else
                     {
-                        s_shNextAnim9Ms = nowMs + 2500u;
+                        s_shNextAnim9Ms = nowMs + 1500u;
                     }
                 }
             }
