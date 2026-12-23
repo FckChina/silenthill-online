@@ -672,7 +672,7 @@ void Pc_Theme_ToolNextProp(int dir)
     {
         s_toolProp = (int)(((u32)s_toolProp + s_propCount + (dir < 0 ? -1 : 1)) % s_propCount);
     } while (!Theme_PropOk(s_toolProp));
-    SH_DBG_ECHO("THEME PROP: %s", s_props[s_toolProp].name);
+    SH_DBG_ECHO("THEME PROP: %s (size %d%%)", s_props[s_toolProp].name, s_toolScalePct);
 }
 
 void Pc_Theme_ToolTurn(void)
@@ -724,7 +724,7 @@ void Pc_Theme_ToolPlace(void)
         SH_DBG_ECHO("THEME PROP: cannot write the placement file");
         return;
     }
-    SH_DBG_ECHO("THEME PROP PLACED: %s at (%.1f, %.1f, %.1f) in %s", s_props[s_toolProp].name,
+    SH_DBG_ECHO("THEME PROP PLACED: %s, size %d%%, at (%.1f, %.1f, %.1f) in %s", s_props[s_toolProp].name, s_toolScalePct,
                 (float)p->position.vx / 4096.0f, (float)p->position.vy / 4096.0f, (float)p->position.vz / 4096.0f,
                 s_mapName);
 }
@@ -735,7 +735,9 @@ void Pc_Theme_ToolRemoveNearest(void)
     const s_SubCharacter* p    = &g_SysWork.playerWork.player;
     int                   best = -1, i, nth = 0, line = 0;
     s64                   bestD = 0;
-    char                  path[256], tmp[256], buf[256];
+    static char           keep[THEME_PLACE_MAX][160];
+    int                   kept = 0;
+    char                  path[256];
     FILE*                 in;
     FILE*                 out;
 
@@ -758,30 +760,27 @@ void Pc_Theme_ToolRemoveNearest(void)
     }
     for (i = 0; i < best; i++) nth += s_places[i].user;
 
+    /* Read whole, written back in place: deleting the file and renaming a copy
+     * over it lost the file when the rename was refused. */
     Theme_UserPath(path, sizeof(path));
-    snprintf(tmp, sizeof(tmp), "%s.tmp", path);
-    in  = fopen(path, "r");
-    out = fopen(tmp, "w");
-    if (in == NULL || out == NULL)
-    {
-        if (in) fclose(in);
-        if (out) fclose(out);
-        return;
-    }
-    while (fgets(buf, sizeof(buf), in) != NULL)
+    in = fopen(path, "r");
+    if (in == NULL) return;
+    while (kept < (int)(sizeof(keep) / sizeof(keep[0])) && fgets(keep[kept], sizeof(keep[0]), in) != NULL)
     {
         char  name[40];
         float a, b, c;
-        if (buf[0] != '#' && sscanf(buf, " %39s %f %f %f", name, &a, &b, &c) == 4 && Theme_PropOk(Theme_PropByName(name)))
+        if (keep[kept][0] != '#' && sscanf(keep[kept], " %39s %f %f %f", name, &a, &b, &c) == 4 &&
+            Theme_PropOk(Theme_PropByName(name)))
         {
             if (line++ == nth) continue;
         }
-        fputs(buf, out);
+        kept++;
     }
     fclose(in);
+    out = fopen(path, "w");
+    if (out == NULL) return;
+    for (i = 0; i < kept; i++) fputs(keep[i], out);
     fclose(out);
-    remove(path);
-    rename(tmp, path);
     SH_DBG_ECHO("THEME PROP REMOVED: %s", s_props[s_places[best].prop].name);
     Theme_LoadPlaces();
 }
