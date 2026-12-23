@@ -590,6 +590,27 @@ void Pc_Theme_CharaDraw(int charaId, GsCOORDINATE2* boneCoords)
             break;
         }
     }
+    if (g_PcConfig.onlineThemeHat[0] != '\0')
+    {
+        static ThemeHat s_try;
+        static int      s_tryOk = -1;
+        if (s_tryOk < 0)
+        {
+            int v[7];
+            s_tryOk = sscanf(g_PcConfig.onlineThemeHat, "%d %d %d %d %d %d %d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]) == 7;
+            if (s_tryOk)
+            {
+                s_try.charaId = (u8)v[0];
+                s_try.bone    = (u8)v[1];
+                s_try.ox      = (s16)v[2];
+                s_try.oy      = (s16)v[3];
+                s_try.oz      = (s16)v[4];
+                s_try.scale   = (s16)(v[5] * 4096 / 100);
+                s_try.pitch   = (s16)(v[6] * 4096 / 360);
+            }
+        }
+        if (s_tryOk && s_try.charaId == charaId) h = &s_try;
+    }
     if (h == NULL) return;
 
     Vw_CoordToWorldAndViewMatrices(&boneCoords[h->bone], &world, &view);
