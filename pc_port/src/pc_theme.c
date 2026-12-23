@@ -543,6 +543,15 @@ static const ThemeHat s_hats[] = {
     HAT_HUMAN(Chara_Dahlia), HAT_HUMAN(Chara_EndingDahlia), HAT_HUMAN(Chara_Lisa), HAT_HUMAN(Chara_BloodyLisa),
     HAT_HUMAN(Chara_Alessa), HAT_HUMAN(Chara_GhostChildAlessa), HAT_HUMAN(Chara_Incubator),
     HAT_HUMAN(Chara_BloodyIncubator), HAT_HUMAN(Chara_Kaufmann), HAT_HUMAN(Chara_EndingKaufmann),
+    /* The nurses and doctors are the human rig with four bones more. */
+    HAT_HUMAN(Chara_PuppetNurse), HAT_HUMAN(Chara_DummyNurse), HAT_HUMAN(Chara_PuppetDoctor), HAT_HUMAN(Chara_DummyDoctor),
+    /* The other upright monsters: the bone that stands highest and central in each rig. */
+    { Chara_Stalker, 3, 0, -40, 0, Q12(0.75f), 0 },
+    { Chara_GreyChild, 3, 0, -40, 0, Q12(0.75f), 0 },
+    { Chara_Mumbler, 3, 0, -40, 0, Q12(0.75f), 0 },
+    { Chara_LarvalStalker, 2, 0, -30, 0, Q12(0.6f), 0 },
+    { Chara_HangedScratcher, 3, 0, -40, 0, Q12(0.82f), 0 },
+    { Chara_Romper, 3, 0, -40, 0, Q12(0.9f), 0 },
 };
 
 static int s_hatProp = -2;
