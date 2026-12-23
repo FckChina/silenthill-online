@@ -648,6 +648,7 @@ void Pc_Theme_CharaDraw(int charaId, GsCOORDINATE2* boneCoords)
 static int s_toolProp = -1;
 static int s_toolYaw;            /* degrees */
 static int s_toolScalePct = 100;
+static int s_toolLiftCm;         /* above Harry's feet; a counter or shelf has no floor to stand on */
 
 static int Theme_ToolReady(void)
 {
@@ -672,7 +673,7 @@ void Pc_Theme_ToolNextProp(int dir)
     {
         s_toolProp = (int)(((u32)s_toolProp + s_propCount + (dir < 0 ? -1 : 1)) % s_propCount);
     } while (!Theme_PropOk(s_toolProp));
-    SH_DBG_ECHO("THEME PROP: %s (size %d%%)", s_props[s_toolProp].name, s_toolScalePct);
+    SH_DBG_ECHO("THEME PROP: %s (size %d%%, height %d cm)", s_props[s_toolProp].name, s_toolScalePct, s_toolLiftCm);
 }
 
 void Pc_Theme_ToolTurn(void)
@@ -691,6 +692,14 @@ void Pc_Theme_ToolScale(void)
     }
     s_toolScalePct = steps[(i + 1) % (sizeof(steps) / sizeof(steps[0]))];
     SH_DBG_ECHO("THEME PROP SIZE: %d%%", s_toolScalePct);
+}
+
+void Pc_Theme_ToolLift(int dirCm)
+{
+    s_toolLiftCm += dirCm;
+    if (s_toolLiftCm > 400) s_toolLiftCm = 400;
+    if (s_toolLiftCm < -100) s_toolLiftCm = -100;
+    SH_DBG_ECHO("THEME PROP HEIGHT: %d cm above Harry's feet", s_toolLiftCm);
 }
 
 /* One line into the map's .user.txt, and on screen at once. */
@@ -716,17 +725,18 @@ int Pc_Theme_PlaceAt(const char* prop, s32 x, s32 y, s32 z, float yawDeg, float 
 void Pc_Theme_ToolPlace(void)
 {
     const s_SubCharacter* p = &g_SysWork.playerWork.player;
+    const s32             y = p->position.vy - (s_toolLiftCm * 4096) / 100;
 
     if (!Theme_ToolReady() || s_mapName[0] == '\0') return;
-    if (!Pc_Theme_PlaceAt(s_props[s_toolProp].name, p->position.vx, p->position.vy, p->position.vz,
+    if (!Pc_Theme_PlaceAt(s_props[s_toolProp].name, p->position.vx, y, p->position.vz,
                           (float)p->rotation.vy * 360.0f / 4096.0f + (float)s_toolYaw, (float)s_toolScalePct / 100.0f))
     {
         SH_DBG_ECHO("THEME PROP: cannot write the placement file");
         return;
     }
-    SH_DBG_ECHO("THEME PROP PLACED: %s, size %d%%, at (%.1f, %.1f, %.1f) in %s", s_props[s_toolProp].name, s_toolScalePct,
-                (float)p->position.vx / 4096.0f, (float)p->position.vy / 4096.0f, (float)p->position.vz / 4096.0f,
-                s_mapName);
+    SH_DBG_ECHO("THEME PROP PLACED: %s, size %d%%, height %d cm, at (%.1f, %.1f, %.1f) in %s", s_props[s_toolProp].name,
+                s_toolScalePct, s_toolLiftCm, (float)p->position.vx / 4096.0f, (float)y / 4096.0f,
+                (float)p->position.vz / 4096.0f, s_mapName);
 }
 
 /* Only what the tool put down: the shipped file is not rewritten from the game. */

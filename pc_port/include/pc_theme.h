@@ -22,5 +22,6 @@ void Pc_Theme_ToolPlace(void);
 void Pc_Theme_ToolRemoveNearest(void);
 void Pc_Theme_ToolTurn(void);
 void Pc_Theme_ToolScale(void);
+void Pc_Theme_ToolLift(int dirCm);
 
 #endif
