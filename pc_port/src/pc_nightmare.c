@@ -483,19 +483,18 @@ void PcNightmare_UpdateParticles(s32 arg0, s32 mapIdx, s32 arg2)
     extern void sharedFunc_800D08B8_0_s00(s8 arg0, u32 arg1);
     if (g_PcNightmareAtmos)
     {
-        if (PcNightmare_ShouldRain(mapIdx))
+        if (arg2 != 1)
         {
-            if (arg2 != 1)
+            if (PcNightmare_ShouldRain(mapIdx))
             {
                 sharedFunc_800D08B8_0_s00(6, 2);
             }
-            Particle_SystemUpdate(arg0, (e_MapIdx)mapIdx, arg2);
+            else
+            {
+                sharedFunc_800D08B8_0_s00(0, 1);
+            }
         }
-        else if (arg2 != 1)
-        {
-            sharedFunc_800D08B8_0_s00(0, 1);
-            Particle_SystemUpdate(arg0, (e_MapIdx)mapIdx, arg2);
-        }
+        Particle_SystemUpdate(arg0, (e_MapIdx)mapIdx, arg2);
         return;
     }
     if (g_MapOverlayHdr.particlesUpdate != NULL)
