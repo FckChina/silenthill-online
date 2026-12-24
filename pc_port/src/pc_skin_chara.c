@@ -2756,15 +2756,6 @@ static const PcSkinChara* Skin_CurrentHero(void)
     return hero;
 }
 
-/* Harry in his own model: no swap and no HERO.glb. Character Face Animation
- * draws that same model, so it counts as his own. */
-int Pc_SkinChara_HeroIsStock(void)
-{
-    if (!g_PcConfig.allowLooseFiles || strcmp(s_heroFile, "-") == 0)
-        return 1;
-    return Skin_CurrentHero() == NULL;
-}
-
 int Pc_SkinChara_HeroLightOffset(s32 offQ12[3])
 {
     const PcSkinChara* hero = g_PcConfig.allowLooseFiles ? Skin_CurrentHero() : NULL;
