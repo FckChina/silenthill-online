@@ -37,7 +37,6 @@
 #include "stb_image.h"
 
 extern s_WorldEnvWork g_WorldEnvWork;
-extern int            g_PsxActorDepth;
 extern int            g_PsyX_EmissiveDraw;
 extern float          g_PsyX_FogStrength;
 extern void           PsyX_SetNextPrimSzActor(unsigned short s0, unsigned short s1, unsigned short s2,
@@ -460,10 +459,9 @@ static void Theme_Emit(int p, MATRIX* mat, GsOT* ot)
         {
             depth = (ORDERING_TABLE_SIZE - 1) << (THEME_OT_SHIFT + 2);
         }
-        if (g_PsxActorDepth)
-        {
-            PsyX_SetNextPrimSzActor((u16)s_z[c0], (u16)s_z[c1], (u16)s_z[c2], (u16)s_z[c2], 3);
-        }
+        /* Always: nothing sets g_PsxActorDepth around these draws, and an
+         * unarmed prim takes the GTE's last SZ, one depth for the whole prop. */
+        PsyX_SetNextPrimSzActor((u16)s_z[c0], (u16)s_z[c1], (u16)s_z[c2], (u16)s_z[c2], 3);
         if (t->flags & 1) g_PsyX_EmissiveDraw = THEME_EMIS;
         addPrim(&ot->org[(depth >> THEME_OT_SHIFT) >> 2], poly);
         g_PsyX_EmissiveDraw = 0;
