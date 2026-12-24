@@ -36,6 +36,7 @@ static const s_QuickAr s_QuickArTr[] = {
     { "Previous / Next", "السابق / التالي" },
     { "Quality", "الجودة" },
     { "Quick Weapon Switching", "تبديل السلاح السريع" },
+    { "Allow Seasonal Themes", "السماح بالسمات الموسمية" },
     { "Reset Effect Settings", "إعادة ضبط إعدادات التأثيرات" },
     { "Volumetric Fog", "الضباب الحجمي" },
     { "Volumetric Fog Intensity", "كثافة الضباب الحجمي" },

@@ -294,6 +294,7 @@
 { "Previous / Next", { "Zurück / Weiter", "Précédent / Suivant", "Anterior / Siguiente", "Precedente / Successivo" } },
 { "Quality", { "Qualität", "Qualité", "Calidad", "Qualità" } },
 { "Quick Weapon Switching", { "Schneller Waffenwechsel", "Changement d'arme rapide", "Cambio rápido de arma", "Cambio arma rapido" } },
+{ "Allow Seasonal Themes", { "Saison-Themes erlauben", "Autoriser les thèmes saisonniers", "Permitir temas de temporada", "Consenti temi stagionali" } },
 { "Reset Effect Settings", { "Effekte zurücksetzen", "Réinitialiser les effets", "Restablecer efectos", "Ripristina effetti" } },
 { "Resolution", { "Auflösung", "Résolution", "Resolución", "Risoluzione" } },
 { "Rest Zoom", { "Ruhe-Zoom", "Zoom au repos", "Zoom en reposo", "Zoom a riposo" } },

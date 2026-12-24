@@ -88,6 +88,7 @@ extern void        PcOpt_QuickExtraAdjust(int which, int dir);
 extern void        PcOpt_QuickViewReset(int mode);
 
 #define QO_X_QUICK_WEAPONS 1000
+#define QO_X_THEMES 1001 /* the Multiplayer menu's Allow Themes, same setting */
 /* Rows of the current post-process look (pc_shader_looks.h): this + row. */
 #define QO_X_SHADER 2000
 #define QO_GARBAGE  48
@@ -604,7 +605,7 @@ static const QoRowDef* qo_rt_page(int* count)
  * its preset offers: scanline resolution and its own settings. */
 static const QoRowDef* qo_post_page(int* count)
 {
-    static QoRowDef s_rows[PC_SHADER_ROWS + 3];
+    static QoRowDef s_rows[PC_SHADER_ROWS + 4];
     static int      s_lastShape = -1;
     int             n = 0, shape = g_PcConfig.postProcess, i, any = 0;
 
@@ -618,6 +619,7 @@ static const QoRowDef* qo_post_page(int* count)
         s_rows[n++] = (QoRowDef){ ROW_EXTRA, NULL, QO_X_SHADER + i, name };
         any |= i >= 2;
     }
+    s_rows[n++] = (QoRowDef){ ROW_EXTRA, NULL, QO_X_THEMES, "Allow Seasonal Themes" };
     if (any)
         s_rows[n++] = (QoRowDef){ ROW_ACTION, NULL, QO_A_SHADERRESET, "Reset Effect Settings" };
     s_rows[n++] = (QoRowDef)QO_NAV_ROW;
@@ -1687,6 +1689,8 @@ static void qo_row_value(const QoRowDef* r, char* out, int n)
         if (r->extra == QO_X_QUICK_WEAPONS) {
             extern int g_PcQuickWeaponsEnabled;
             snprintf(out, (size_t)n, "%s", g_PcQuickWeaponsEnabled ? "On" : "Off");
+        } else if (r->extra == QO_X_THEMES) {
+            snprintf(out, (size_t)n, "%s", g_PcConfig.onlineThemes ? "On" : "Off");
         } else if (r->extra >= QO_X_SHADER && r->extra < QO_X_SHADER + PC_SHADER_ROWS) {
             snprintf(out, (size_t)n, "%s", PcShaderLooks_RowValue(r->extra - QO_X_SHADER, buf, (int)sizeof(buf)));
         } else
@@ -1927,6 +1931,11 @@ static void qo_activate(const QoRowDef* r, int dir)
                 g_PcQuickWeaponsEnabled = !g_PcQuickWeaponsEnabled;
                 value = g_PcQuickWeaponsEnabled ? "1" : "0";
                 PcConfig_SaveKeyValues(&key, &value, 1);
+            } else if (r->extra == QO_X_THEMES) {
+                extern void Pc_Theme_Refresh(void);
+                g_PcConfig.onlineThemes = !g_PcConfig.onlineThemes;
+                PcConfig_SaveKeyValue("online_themes", g_PcConfig.onlineThemes ? "1" : "0");
+                Pc_Theme_Refresh();
             } else if (r->extra >= QO_X_SHADER && r->extra < QO_X_SHADER + PC_SHADER_ROWS) {
                 PcShaderLooks_RowAdjust(r->extra - QO_X_SHADER, dir);
             } else if (r->extra == QO_X_TURN2D || r->extra == QO_X_TURN2DSMOOTH) {

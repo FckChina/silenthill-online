@@ -534,7 +534,8 @@ typedef struct
 } ThemeHat;
 
 /* The eighteen-bone human rig keeps its head at bone 2. */
-#define HAT_HUMAN(id) { id, 2, 0, -48, -4, Q12(0.82f), 0 }
+#define HAT_HUMAN(id) { id, 2, 0, -38, -4, Q12(0.82f), 0 }
+#define HAT_NURSE(id) { id, 2, 0, -48, -4, Q12(0.82f), 0 }
 
 static const ThemeHat s_hats[] = {
     HAT_HUMAN(Chara_MonsterCybil), HAT_HUMAN(Chara_Cybil), HAT_HUMAN(Chara_EndingCybil), HAT_HUMAN(Chara_Cheryl),
@@ -542,7 +543,7 @@ static const ThemeHat s_hats[] = {
     HAT_HUMAN(Chara_Alessa), HAT_HUMAN(Chara_GhostChildAlessa), HAT_HUMAN(Chara_Incubator),
     HAT_HUMAN(Chara_BloodyIncubator), HAT_HUMAN(Chara_Kaufmann), HAT_HUMAN(Chara_EndingKaufmann),
     /* The nurses and doctors are the human rig with four bones more. */
-    HAT_HUMAN(Chara_PuppetNurse), HAT_HUMAN(Chara_DummyNurse), HAT_HUMAN(Chara_PuppetDoctor), HAT_HUMAN(Chara_DummyDoctor),
+    HAT_NURSE(Chara_PuppetNurse), HAT_NURSE(Chara_DummyNurse), HAT_NURSE(Chara_PuppetDoctor), HAT_NURSE(Chara_DummyDoctor),
     /* The other upright monsters: the bone that stands highest and central in each rig. */
     { Chara_Stalker, 3, 0, -40, 0, Q12(0.75f), 0 },
     { Chara_GreyChild, 3, 0, -40, 0, Q12(0.75f), 0 },

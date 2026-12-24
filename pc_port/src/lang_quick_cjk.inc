@@ -37,6 +37,7 @@ static const s_QuickCjk s_QuickCjkTr[] = {
     { "Previous / Next", "前へ / 次へ", "上一个 / 下一个" },
     { "Quality", "品質", "画质" },
     { "Quick Weapon Switching", "武器のクイック切替", "快速切换武器" },
+    { "Allow Seasonal Themes", "季節テーマを許可", "允许季节主题" },
     { "Reset Effect Settings", "エフェクト設定をリセット", "重置效果设置" },
     { "Rest Zoom", "待機時ズーム", "静止时缩放" },
     { "Tap Yes or No", "「はい」か「いいえ」をタップ", "点击“是”或“否”" },
