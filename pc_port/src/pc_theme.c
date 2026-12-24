@@ -32,6 +32,7 @@
 #include "hires_override.h"
 #include "map_registry.h"
 #include "pc_config.h"
+#include "pc_playas.h"
 #include "pc_theme.h"
 #include "sh_log.h"
 #include "stb_image.h"
@@ -212,7 +213,8 @@ static u16 Theme_PropClut(int p)
 
 /* ---- when a theme is on ------------------------------------------------- */
 
-int Pc_Theme_Active(void)
+/* The date, whatever the player has switched on. */
+static int Theme_InSeason(void)
 {
     static time_t s_at;
     static int    s_season;
@@ -222,7 +224,7 @@ int Pc_Theme_Active(void)
     {
         return strcmp(g_PcConfig.onlineThemeTest, Theme_Name()) == 0;
     }
-    if (!g_PcConfig.onlineThemes || !g_PcConfig.onlineEnabled) return 0;
+    if (!g_PcConfig.onlineEnabled) return 0;
     now = time(NULL);
     if (s_at == 0 || now - s_at > 60)
     {
@@ -231,6 +233,11 @@ int Pc_Theme_Active(void)
         s_season = t != NULL && (t->tm_mon == 11 || (t->tm_mon == 0 && t->tm_mday <= 6));
     }
     return s_season;
+}
+
+int Pc_Theme_Active(void)
+{
+    return g_PcConfig.onlineThemes && Theme_InSeason();
 }
 
 /* ---- placements ---------------------------------------------------------- */
@@ -538,6 +545,7 @@ typedef struct
 #define HAT_NURSE(id) { id, 2, 0, -48, -4, Q12(0.82f), 0 }
 
 static const ThemeHat s_hats[] = {
+    HAT_HUMAN(Chara_Harry),
     HAT_HUMAN(Chara_MonsterCybil), HAT_HUMAN(Chara_Cybil), HAT_HUMAN(Chara_EndingCybil), HAT_HUMAN(Chara_Cheryl),
     HAT_HUMAN(Chara_Dahlia), HAT_HUMAN(Chara_EndingDahlia), HAT_HUMAN(Chara_Lisa), HAT_HUMAN(Chara_BloodyLisa),
     HAT_HUMAN(Chara_Alessa), HAT_HUMAN(Chara_GhostChildAlessa), HAT_HUMAN(Chara_Incubator),
@@ -555,7 +563,31 @@ static const ThemeHat s_hats[] = {
 
 static int s_hatProp = -2;
 
+static void Theme_HatDraw(int charaId, GsCOORDINATE2* boneCoords);
+
+/* A character the game draws. Harry's hat is fitted to his own head: another
+ * character or a replacement model in his place goes without, and so does the
+ * head first person hides. */
 void Pc_Theme_CharaDraw(int charaId, GsCOORDINATE2* boneCoords)
+{
+    extern int g_PcHideHarryFpsBody;
+    extern int Pc_SkinChara_HeroIsStock(void);
+
+    if (charaId == Chara_Harry &&
+        (g_PcHideHarryFpsBody || Pc_PlayAs_SkinCharaId() != Chara_Harry || !Pc_SkinChara_HeroIsStock()))
+    {
+        return;
+    }
+    Theme_HatDraw(charaId, boneCoords);
+}
+
+/* A co-op partner drawn as stock Harry (sh_net_ghost.c). */
+void Pc_Theme_PartnerDraw(GsCOORDINATE2* boneCoords)
+{
+    Theme_HatDraw(Chara_Harry, boneCoords);
+}
+
+static void Theme_HatDraw(int charaId, GsCOORDINATE2* boneCoords)
 {
     const ThemeHat* h = NULL;
     MATRIX          world, view, local, out;
@@ -563,7 +595,7 @@ void Pc_Theme_CharaDraw(int charaId, GsCOORDINATE2* boneCoords)
     VECTOR          t;
     unsigned        i;
 
-    if (boneCoords == NULL || !Pc_Theme_Active() || !Theme_LoadPack()) return;
+    if (boneCoords == NULL || !g_PcConfig.onlineHats || !Theme_InSeason() || !Theme_LoadPack()) return;
     if (s_hatProp == -2)
     {
         s_hatProp = Theme_PropByName("santa_hat");

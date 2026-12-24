@@ -786,6 +786,12 @@ static int ShNetG_TryDrawModel(int charaId, int gx, int gy, int gz, short grot, 
         Pc_PlayAs_RigRestoreParts(cm, savedVis);
     }
     ShNetG_DrawHeldItem(&s_coords[HarryBone_RightHand], pose->heldItem, skinFile);
+    /* The hat has no translucent form, so living-world bodies go without. */
+    if (charaId == Chara_Harry && skinFile == NULL && !g_PcCharaTranslucent)
+    {
+        extern void Pc_Theme_PartnerDraw(GsCOORDINATE2* boneCoords);
+        Pc_Theme_PartnerDraw(s_coords);
+    }
     return 1;
 }
 

@@ -1754,8 +1754,6 @@ void func_8003DA9C(e_CharaId charaId, GsCOORDINATE2* boneCoords, s32 arg2, q3_12
     if (g_WorldGfxWork.registeredCharaModels[charaId] == NULL) {
         return;
     }
-    /* The seasonal hat (pc_theme.c): drawn beside the head bone, nothing else. */
-    { extern void Pc_Theme_CharaDraw(int charaId, GsCOORDINATE2* boneCoords); Pc_Theme_CharaDraw((int)charaId, boneCoords); }
     { extern int g_PcFpsCam, g_PcHideHarryFpsBody, g_PcFpsSwingHeadShow;
       /* Hide Harry's head only during interactive FPS gameplay. Cutscenes (a
        * GameState_InGame substate, flagged by sysFlags/border) and load screens
@@ -1797,6 +1795,9 @@ void func_8003DA9C(e_CharaId charaId, GsCOORDINATE2* boneCoords, s32 arg2, q3_12
           && g_SysWork.sysState == SysState_Gameplay
           && !(g_SysWork.sysFlags & SysFlag_CutsceneActive)
           && g_SysWork.cutsceneBorderState == CutsceneBorderState_None); }
+    /* The seasonal hat (pc_theme.c): drawn beside the head bone, after the line above has
+     * settled whether the head shows. */
+    { extern void Pc_Theme_CharaDraw(int charaId, GsCOORDINATE2* boneCoords); Pc_Theme_CharaDraw((int)charaId, boneCoords); }
     /* Harry doesn't cast a flashlight shadow — his own body between the light and
      * the scene looked odd. Flag his skeleton verts as non-casters for the depth
      * pre-pass (monsters still cast). Set here (build time) so the GTE captures it
