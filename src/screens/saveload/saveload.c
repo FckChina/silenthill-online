@@ -449,7 +449,7 @@ void SaveScreen_SaveLocationDraw(s_SaveScreenElement* saveEntry, s32 saveIdx, s3
         if (saveEntry->saveMetadata != NULL && (saveEntry->saveMetadata->add290Hours & 2))
         {
             Gfx_StringSetColor(StringColorId_Red);
-            Gfx_StringDraw("_[N]", 8);
+            Gfx_StringDraw("_N", 4);
             Gfx_StringSetColor(StringColorId_White);
         }
 #endif
