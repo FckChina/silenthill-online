@@ -7,6 +7,7 @@
 #include "bodyprog/sound/sound_system.h"
 #include "bodyprog/gfx/map_effects.h"
 #include "bodyprog/gfx/world.h"
+#include "bodyprog/text/text_draw.h"
 #include "main/fileinfo.h"
 #include <SDL.h>
 
@@ -56,8 +57,10 @@ static void PcNightmare_ApplyDither(int nightmareOn)
 /* Live toggle (OFF by default; enabled by selecting NIGHTMARE or pressing F8). */
 int g_PcNightmareAtmos = 0;
 
-static s32    s_lastMapIdx = -1;
-static q19_12 s_prevHp     = 0;
+static s32    s_lastMapIdx      = -1;
+static q19_12 s_prevHp          = 0;
+static int    s_nmPoisoned      = 0;
+static u32    s_nmPoisonFlashMs = 0;
 
 static const e_CharaId s_nmShadowIds[6] = {
     Chara_AirScreamer,
@@ -439,7 +442,6 @@ void PcNightmare_OnUpdate(void)
          * First-Aid Kit or Ampoule cures it. Each player tracks their own
          * poison state independently in Co-op. */
         {
-            static int s_nmPoisoned     = 0;
             static u32 s_nmPoisonTickMs = 0;
             static s32 s_nmPrevCureCnt  = -1;
 
@@ -490,7 +492,8 @@ void PcNightmare_OnUpdate(void)
                     nextHp = Q12(5.0f);
                 }
                 g_SysWork.playerWork.player.health = nextHp;
-                s_nmPoisonTickMs = nowMs + 2500u;
+                s_nmPoisonTickMs  = nowMs + 2500u;
+                s_nmPoisonFlashMs = nowMs + 450u;
             }
 
             s_nmPrevCureCnt = cureCnt;
@@ -569,4 +572,18 @@ void PcNightmare_UpdateParticles(s32 arg0, s32 mapIdx, s32 arg2)
 void PcNightmare_OnRender(void)
 {
     /* Rain now uses SH1's native 3D rain system (MAP_PARTICLE_HAS_RAIN = 1). */
+    if (!g_PcNightmareAtmos || !s_nmPoisoned)
+    {
+        return;
+    }
+
+    if (g_GameWork.gameState == GameState_InGame ||
+        g_GameWork.gameState == GameState_InventoryScreen)
+    {
+        u32 nowMs = SDL_GetTicks();
+        Gfx_StringSetColor((nowMs < s_nmPoisonFlashMs) ? StringColorId_Green : StringColorId_Gold);
+        Gfx_StringSetPosition(20, 200);
+        Gfx_StringDraw("POISONED", 16);
+        Gfx_StringSetColor(StringColorId_White);
+    }
 }
