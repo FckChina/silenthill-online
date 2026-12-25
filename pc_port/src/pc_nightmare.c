@@ -374,7 +374,8 @@ void PcNightmare_OnUpdate(void)
         }
 
         /* Keep darkness + fog active every frame (so map scripts can't turn fog off). */
-        g_PcNightOverride = 1;
+        g_PcNightOverride        = 1;
+        g_PcConfig.lowHealthGlow = 0; /* Lock Low HP Glow OFF in Nightmare. */
         PcNightmare_ApplyDither(1);
         PcNightmare_ApplyReverb(1);
         if (!g_WorldEnvWork.isFogEnabled)
