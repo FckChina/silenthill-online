@@ -577,8 +577,7 @@ void PcNightmare_OnRender(void)
         return;
     }
 
-    if (g_GameWork.gameState == GameState_InGame ||
-        g_GameWork.gameState == GameState_InventoryScreen)
+    if (g_GameWork.gameState == GameState_InGame)
     {
         u32 nowMs = SDL_GetTicks();
         Gfx_StringSetColor((nowMs < s_nmPoisonFlashMs) ? StringColorId_Green : StringColorId_Gold);
