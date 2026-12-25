@@ -315,8 +315,22 @@ void PcNightmare_ApplyAtmosphere(void)
     WorldEnv_FogDistanceSet(Q12(10.0f), Q12(28.0f));
 }
 
+#define NM_SAVE_BIT (1u << 27)
+
 void PcNightmare_OnUpdate(void)
 {
+    /* Restore Nightmare automatically when loading a Nightmare save or quicksave. */
+    if ((g_GameWork.gameState == GameState_InGame ||
+         g_GameWork.gameState == GameState_MapEvent) &&
+        (g_SavegamePtr->field_260 & NM_SAVE_BIT))
+    {
+        if (!g_PcNightmareAtmos)
+        {
+            g_PcNightmareAtmos = 1;
+            s_lastMapIdx = -1;
+        }
+    }
+
     /* Sync host -> guests via SHSESSION_WF_NIGHTMARE (one-way lock: once
      * Nightmare is selected, it cannot be toggled off mid-run with F8). */
     if (!ShSession_IsHost())
@@ -342,6 +356,10 @@ void PcNightmare_OnUpdate(void)
     if (g_GameWork.gameState == GameState_InGame ||
         g_GameWork.gameState == GameState_MapEvent)
     {
+        /* Stamp the Nightmare bit into the savegame so normal saves and
+         * quicksaves ("anywhere") reload with Nightmare active. */
+        g_SavegamePtr->field_260 |= NM_SAVE_BIT;
+
         /* Re-apply rain & dark fog on every map change. */
         if (s_lastMapIdx != (s32)g_SavegamePtr->mapIdx)
         {
