@@ -603,4 +603,14 @@ void PcNightmare_OnRender(void)
         Gfx_StringDraw("POISONED", 16);
         Gfx_StringSetColor(StringColorId_White);
     }
+    else if (g_GameWork.gameState == GameState_InventoryScreen)
+    {
+        u32 nowMs = SDL_GetTicks();
+        Gfx_StringSetColor((nowMs < s_nmPoisonFlashMs) ? StringColorId_Green : StringColorId_Gold);
+        Gfx_StringSetPosition(24, 42);
+        Gfx_StringDraw("POISONED", 16);
+        Gfx_StringSetColor(StringColorId_White);
+        Gfx_StringSetPosition(24, 56);
+        Gfx_StringDraw("Use_First-Aid/Ampoule", 24);
+    }
 }
