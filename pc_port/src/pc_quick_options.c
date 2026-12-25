@@ -95,7 +95,7 @@ extern void        PcOpt_QuickViewReset(int mode);
 #define QO_X_SHADER 2000
 #define QO_GARBAGE  48
 #define QO_MAX_ROWS 17
-#define QO_PAGES    13
+#define QO_PAGES    14
 /* Every page lays out on the same row pitch -- the pitch QO_ROW_SLOTS rows
  * would get in the full-height panel -- and the panel shrinks to its rows.
  * Deriving the pitch from each page's own row count made the text a different
@@ -438,8 +438,8 @@ static const QoRowDef* qo_view_page(int* count)
  * the settings, then the one-shot actions. Split by row kind rather than by
  * index so a row added to either table lands on the right half by itself.
  * ROW_CHEAT.extra stays the TABLE index, which is what Pc_Cheats_* takes. */
-static QoRowDef s_cheatRows[2][2][QO_MAX_ROWS];
-static int      s_cheatRowCount[2][2];
+static QoRowDef s_cheatRows[3][2][QO_MAX_ROWS];
+static int      s_cheatRowCount[3][2];
 
 static const QoRowDef* qo_cheat_page(int cpage, int actions, int* count)
 {
@@ -637,7 +637,7 @@ static const QoRowDef* qo_post_page(int* count)
 }
 
 enum { QO_PG_GFX1 = 0, QO_PG_GFX1B, QO_PG_POST, QO_PG_GFX2, QO_PG_RT, QO_PG_HUD, QO_PG_AUDIO, QO_PG_VIEW,
-       QO_PG_CHEATS1, QO_PG_CHEATS2, QO_PG_DEBUG1, QO_PG_DEBUG2, QO_PG_CONTROLS };
+       QO_PG_CHEATS1, QO_PG_CHEATS2, QO_PG_DEBUG1, QO_PG_DEBUG2, QO_PG_THEME, QO_PG_CONTROLS };
 
 #define QO_TABLE(t) (*count = (int)(sizeof(t) / sizeof((t)[0])), (t))
 
@@ -647,7 +647,7 @@ static int qo_page_step(int page, int dir)
     do
         page = (page + dir + QO_PAGES) % QO_PAGES;
     while ((g_PcConfig.simpleMode && (page == QO_PG_GFX2 || page == QO_PG_RT)) ||
-           (page == QO_PG_RT && !Pc_Rt_Available()));
+           (page == QO_PG_RT && !Pc_Rt_Available()) || (page == QO_PG_THEME && !g_PcConfig.onlineThemeTool));
     return page;
 }
 
@@ -669,6 +669,7 @@ static const QoRowDef* qo_page_rows(int page, int* count)
         case QO_PG_CHEATS2:  return qo_cheat_page(PC_CHEATS_PAGE_CHEATS, 1, count);
         case QO_PG_DEBUG1:   return qo_cheat_page(PC_CHEATS_PAGE_DEBUG,  0, count);
         case QO_PG_DEBUG2:   return qo_cheat_page(PC_CHEATS_PAGE_DEBUG,  1, count);
+        case QO_PG_THEME:    return qo_cheat_page(PC_CHEATS_PAGE_THEME,  1, count);
         case QO_PG_CONTROLS: return qo_controls_page(count);
         default:             return QO_TABLE(s_pageGfx1);
     }
@@ -678,7 +679,7 @@ static const QoRowDef* qo_page_rows(int page, int* count)
  * the row already separates its two destinations with one. */
 static const char* const s_pageNames[QO_PAGES] = {
     "Graphics", "Graphics 2", "Post-Processing", "Lighting & Effects", "Ray Tracing", "HUD", "Audio", "View",
-    "Cheats", "Cheat Actions", "Debug", "Debug Actions", "Controls" };
+    "Cheats", "Cheat Actions", "Debug", "Debug Actions", "Theme Props", "Controls" };
 
 /* ------------------------------------------------------------------ */
 /* State                                                               */
@@ -1875,7 +1876,7 @@ static int qo_key_edge(int sc)
 static int qo_page_hidden(int page)
 {
     extern int ShNet_CoopCheatsAllowed(void);
-    return page >= QO_PG_CHEATS1 && page <= QO_PG_DEBUG2 && !ShNet_CoopCheatsAllowed();
+    return page >= QO_PG_CHEATS1 && page <= QO_PG_THEME && !ShNet_CoopCheatsAllowed();
 }
 
 static void qo_set_page(int page)
