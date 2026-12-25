@@ -313,6 +313,18 @@ void PcNightmare_ApplyAtmosphere(void)
     /* 3. Fog at night (dark blue-grey fog that coexists with darkness). */
     WorldEnv_FogParamsSet(true, 14, 18, 26);
     WorldEnv_FogDistanceSet(Q12(10.0f), Q12(28.0f));
+
+    /* 4. Enable Volumetric Fog at Night by default when entering Nightmare
+     * (runs once per map change so users can still toggle it off in F10). */
+    {
+        static int s_nmVolFogEnabledOnce = 0;
+        if (!s_nmVolFogEnabledOnce)
+        {
+            g_PcConfig.volFog      = 1;
+            g_PcConfig.volFogNight = 1;
+            s_nmVolFogEnabledOnce  = 1;
+        }
+    }
 }
 
 #define NM_SAVE_BIT (1u << 27)
