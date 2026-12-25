@@ -445,6 +445,14 @@ void SaveScreen_SaveLocationDraw(s_SaveScreenElement* saveEntry, s32 saveIdx, s3
                               (selectedSaveIdx * OFFSET_Y) + MARGIN_Y);
 #endif
         Gfx_StringDraw(g_Savegame_SaveLocationNames[nameIdx], 50);
+#ifdef SH_PC_PORT
+        if (saveEntry->saveMetadata != NULL && (saveEntry->saveMetadata->add290Hours & 2))
+        {
+            Gfx_StringSetColor(StringColorId_Red);
+            Gfx_StringDraw("_[N]", 8);
+            Gfx_StringSetColor(StringColorId_White);
+        }
+#endif
     }
 
     #undef OFFSET_X
@@ -2642,6 +2650,15 @@ void SaveScreen_SaveGame(void) // 0x801E6B18
 
             saveEntry->isNextFearMode           = g_SavegamePtr->isNextFearMode;
             saveEntry->add290Hours              = g_SavegamePtr->add290Hours;
+#ifdef SH_PC_PORT
+            {
+                extern int g_PcNightmareAtmos;
+                if (g_PcNightmareAtmos)
+                {
+                    saveEntry->add290Hours |= 2; /* Nightmare [N] metadata marker */
+                }
+            }
+#endif
             saveEntry->pickedUpSpecialItemCount = g_SavegamePtr->pickedUpSpecialItemCount;
 
             MemCard_ProcessSet(MemCardProcess_Save_5, g_SelectedDeviceId, g_SelectedFileIdx, g_Savegame_SelectedElementIdx);
