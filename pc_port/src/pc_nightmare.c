@@ -605,7 +605,7 @@ void PcNightmare_OnRender(void)
     {
         u32 nowMs = SDL_GetTicks();
         Gfx_StringSetColor((nowMs < s_nmPoisonFlashMs) ? StringColorId_Green : StringColorId_Gold);
-        Gfx_StringSetPosition(20, 200);
+        Gfx_StringSetPosition(10, 200);
         Gfx_StringDraw("POISONED", 16);
         Gfx_StringSetColor(StringColorId_White);
     }
