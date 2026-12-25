@@ -444,12 +444,16 @@ void SaveScreen_SaveLocationDraw(s_SaveScreenElement* saveEntry, s32 saveIdx, s3
         Gfx_StringSetPosition(((slotIdx * OFFSET_X) + MARGIN_X) - (X_OFFSETS[nameIdx] / 2),
                               (selectedSaveIdx * OFFSET_Y) + MARGIN_Y);
 #endif
-        Gfx_StringDraw(g_Savegame_SaveLocationNames[nameIdx], 50);
 #ifdef SH_PC_PORT
         if (saveEntry->saveMetadata != NULL && (saveEntry->saveMetadata->add290Hours & 2))
         {
             Gfx_StringSetColor(StringColorId_Red);
-            Gfx_StringDraw("_N", 4);
+        }
+#endif
+        Gfx_StringDraw(g_Savegame_SaveLocationNames[nameIdx], 50);
+#ifdef SH_PC_PORT
+        if (saveEntry->saveMetadata != NULL && (saveEntry->saveMetadata->add290Hours & 2))
+        {
             Gfx_StringSetColor(StringColorId_White);
         }
 #endif
