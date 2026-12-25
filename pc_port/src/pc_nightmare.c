@@ -607,12 +607,12 @@ void PcNightmare_OnRender(void)
     {
         u32 nowMs = SDL_GetTicks();
         Gfx_StringSetColor((nowMs < s_nmPoisonFlashMs) ? StringColorId_Green : StringColorId_Gold);
-        Gfx_StringSetPosition(28, -32);
+        Gfx_StringSetPosition(20, -32);
         Gfx_StringDraw("POISONED", 16);
         Gfx_StringSetColor(StringColorId_White);
-        Gfx_StringSetPosition(28, -18);
+        Gfx_StringSetPosition(20, -18);
         Gfx_StringDraw("Use_First-Aid", 16);
-        Gfx_StringSetPosition(28, -4);
+        Gfx_StringSetPosition(20, -4);
         Gfx_StringDraw("or_Ampoule", 16);
     }
 }
