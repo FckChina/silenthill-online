@@ -433,6 +433,69 @@ void PcNightmare_OnUpdate(void)
             }
         }
 
+        /* Twinfeeler (MAP4_S03) poison mechanic in Nightmare:
+         * Taking damage while Twinfeeler is alive poisons the player (slow
+         * progressive HP drain every 2.5s down to 5 HP). Only using a
+         * First-Aid Kit or Ampoule cures it. Each player tracks their own
+         * poison state independently in Co-op. */
+        {
+            static int s_nmPoisoned     = 0;
+            static u32 s_nmPoisonTickMs = 0;
+            static s32 s_nmPrevCureCnt  = -1;
+
+            s32 cureCnt = 0;
+            for (int idx = 0; idx < INV_ITEM_COUNT_MAX; idx++)
+            {
+                u8 id = g_SavegamePtr->items[idx].id_0;
+                if (id == InvItemId_FirstAidKit || id == InvItemId_Ampoule)
+                {
+                    cureCnt += g_SavegamePtr->items[idx].count_1;
+                }
+            }
+
+            q19_12 curHp = g_SysWork.playerWork.player.health;
+            q19_12 pendingDmg = g_SysWork.playerWork.player.damage.amount;
+            u32 nowMs = SDL_GetTicks();
+
+            if (curHp <= Q12(0.0f))
+            {
+                s_nmPoisoned = 0;
+            }
+            else if (s_nmPoisoned && s_nmPrevCureCnt >= 0 && cureCnt < s_nmPrevCureCnt)
+            {
+                /* Cured by using a First-Aid Kit or Ampoule. */
+                s_nmPoisoned = 0;
+            }
+
+            if (!s_nmPoisoned && g_SavegamePtr->mapIdx == MapIdx_MAP4_S03 &&
+                (pendingDmg > 0 || (s_prevHp > curHp && s_prevHp > 0)))
+            {
+                for (int k = 0; k < NPC_COUNT_MAX; k++)
+                {
+                    const s_SubCharacter* npc = &g_SysWork.npcs[k];
+                    if (npc->model.charaId == Chara_Twinfeeler && npc->health > 0)
+                    {
+                        s_nmPoisoned     = 1;
+                        s_nmPoisonTickMs = nowMs + 2500u;
+                        break;
+                    }
+                }
+            }
+
+            if (s_nmPoisoned && nowMs >= s_nmPoisonTickMs && curHp > Q12(5.0f))
+            {
+                q19_12 nextHp = curHp - Q12(4.0f);
+                if (nextHp < Q12(5.0f))
+                {
+                    nextHp = Q12(5.0f);
+                }
+                g_SysWork.playerWork.player.health = nextHp;
+                s_nmPoisonTickMs = nowMs + 2500u;
+            }
+
+            s_nmPrevCureCnt = cureCnt;
+        }
+
         s_prevHp = g_SysWork.playerWork.player.health;
     }
     else if (g_GameWork.gameState == GameState_InventoryScreen ||
