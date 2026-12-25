@@ -347,6 +347,12 @@ void PcNightmare_OnUpdate(void)
         g_PcNightmareAtmos = 1;
         s_lastMapIdx = -1;
     }
+    else if (g_PcNightmareAtmos && !g_PcConfig.nightmareMode)
+    {
+        /* Started in Single-player NIGHTMARE and later hosted/invited a friend:
+         * propagate nightmareMode so the session broadcasts SHSESSION_WF_NIGHTMARE. */
+        g_PcConfig.nightmareMode = 1;
+    }
 
     if (!g_PcNightmareAtmos)
     {
