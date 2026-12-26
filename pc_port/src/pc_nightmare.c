@@ -410,6 +410,10 @@ void PcNightmare_OneLightNotifyBlocked(void)
     }
     s_lastToastMs = now;
     ShNet_PostLocalEvent("You need light to pick this up");
+    {
+        extern void ShNet_SendChat(int scope, const char* text);
+        ShNet_SendChat(SHNET_CHAT_GAME, "I need light to pick this up!");
+    }
 }
 
 void PcNightmare_OnUpdate(void)
@@ -469,11 +473,25 @@ void PcNightmare_OnUpdate(void)
             g_SavegamePtr->field_260 |= NM_ONELIGHT_BIT;
         }
 
-        /* Re-apply rain & dark fog on every map change. */
-        if (s_lastMapIdx != (s32)g_SavegamePtr->mapIdx)
+        /* Re-apply rain & dark fog on every map change, and once again
+         * shortly after load so late map lighting scripts can't leave a
+         * loaded save bright until you leave and re-enter. */
         {
-            s_lastMapIdx = (s32)g_SavegamePtr->mapIdx;
-            PcNightmare_ApplyAtmosphere();
+            static int s_atmosRetry = 0;
+            if (s_lastMapIdx != (s32)g_SavegamePtr->mapIdx)
+            {
+                s_lastMapIdx = (s32)g_SavegamePtr->mapIdx;
+                s_atmosRetry = 90;
+                PcNightmare_ApplyAtmosphere();
+            }
+            else if (s_atmosRetry > 0)
+            {
+                s_atmosRetry--;
+                if (s_atmosRetry == 60 || s_atmosRetry == 0)
+                {
+                    PcNightmare_ApplyAtmosphere();
+                }
+            }
         }
 
         /* Keep darkness + fog active every frame (so map scripts can't turn fog off). */
