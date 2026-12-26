@@ -327,7 +327,8 @@ void PcNightmare_ApplyAtmosphere(void)
     }
 }
 
-#define NM_SAVE_BIT (1u << 27)
+#define NM_SAVE_BIT     (1u << 27)
+#define NM_ONELIGHT_BIT (1u << 28)
 
 void PcNightmare_OnUpdate(void)
 {
@@ -340,6 +341,10 @@ void PcNightmare_OnUpdate(void)
         {
             g_PcNightmareAtmos = 1;
             s_lastMapIdx = -1;
+        }
+        if ((g_SavegamePtr->field_260 & NM_ONELIGHT_BIT) && g_PcConfig.nightmareSubmode == 0)
+        {
+            g_PcConfig.nightmareSubmode = 1;
         }
     }
 
@@ -377,6 +382,10 @@ void PcNightmare_OnUpdate(void)
         /* Stamp the Nightmare bit into the savegame so normal saves and
          * quicksaves ("anywhere") reload with Nightmare active. */
         g_SavegamePtr->field_260 |= NM_SAVE_BIT;
+        if (g_PcConfig.nightmareSubmode == 1)
+        {
+            g_SavegamePtr->field_260 |= NM_ONELIGHT_BIT;
+        }
 
         /* Re-apply rain & dark fog on every map change. */
         if (s_lastMapIdx != (s32)g_SavegamePtr->mapIdx)
@@ -404,6 +413,14 @@ void PcNightmare_OnUpdate(void)
             if (guestNoLight)
             {
                 Game_TurnFlashlightOff();
+                for (int k = 0; k < INV_ITEM_COUNT_MAX; k++)
+                {
+                    if (g_SavegamePtr->items[k].id_0 == InvItemId_Flashlight)
+                    {
+                        g_SavegamePtr->items[k].id_0    = InvItemId_Unequipped;
+                        g_SavegamePtr->items[k].count_1 = 0;
+                    }
+                }
             }
             else if (!g_SysWork.field_2388.isFlashlightOn_15)
             {
