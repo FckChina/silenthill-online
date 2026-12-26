@@ -46,6 +46,7 @@ typedef enum
     COOP_PAGE_HOST_SETUP,
     COOP_PAGE_SPLIT,        /* split screen: Player 2's pad, character, layout, sound, load, online, start */
     COOP_PAGE_SPLIT_ONLINE, /* the online room's settings for a split-screen game */
+    COOP_PAGE_SUBMODES,     /* Nightmare submodes selector with descriptions */
     COOP_PAGE_HOST,
     COOP_PAGE_JOIN,
     COOP_PAGE_ROOMS,        /* server room browser */
@@ -558,6 +559,12 @@ static int Coop_SetupRow(int i);
 const char* Pc_CoopMenu_HintText(void)
 {
     if (!s_open || s_page != COOP_PAGE_HOST_SETUP) return "";
+    if (s_page == COOP_PAGE_SUBMODES)
+    {
+        if (s_sel == 0) return "Standard Nightmare rules. Everyone keeps a flashlight.";
+        if (s_sel == 1) return "Co-op: only the host has a flashlight. Guests need light to interact.";
+        return "";
+    }
     if (Coop_SetupRow(s_sel) == 7) return s_syncHints[g_PcConfig.onlineSyncConsumables > 2 ? 0 : g_PcConfig.onlineSyncConsumables];
     if (Coop_SetupRow(s_sel) == 8) return s_keepHints[g_PcConfig.onlineKeepItems & 3];
     return "";
@@ -712,7 +719,10 @@ static void Coop_EnterHostSetup(void)
  * Row 4 is the difficulty of a New Game (a save keeps its own). */
 static int Coop_SetupRow(int i)
 {
-    return s_fromGame ? i + 1 : i;
+    int r = s_fromGame ? i + 1 : i;
+    if ((g_PcConfig.onlineDifficulty == 3 || g_PcConfig.nightmareMode) && r >= 6)
+        r++;
+    return r;
 }
 
 /* For title.c: the difficulty a hosted New Game starts on, as the title's
@@ -1339,7 +1349,12 @@ int Pc_CoopMenu_RowCount(void)
     {
     case COOP_PAGE_ROOT:       { int r[COOP_ROOT_MAX]; return Coop_RootRows(r); } /* Host, Join, [Split Screen,] [Settings,] Music, Back */
     case COOP_PAGE_SETTINGS:   return 7; /* Living World IP, Living World, Name, Join Messages, Chat, Restart Connection, Back */
-    case COOP_PAGE_HOST_SETUP: return s_fromGame ? 11 : 12; /* [Host on,] Players, Visibility, Living World, Difficulty, Enemy Damage, Enemy Health, Sync Consumables, Keep Items, Load, Open, Back */
+    case COOP_PAGE_HOST_SETUP:
+    {
+        int nm = (g_PcConfig.onlineDifficulty == 3 || g_PcConfig.nightmareMode) ? 1 : 0;
+        return (s_fromGame ? 11 : 12) - nm;
+    }
+    case COOP_PAGE_SUBMODES:   return 3; /* None, One Light, Back */
     case COOP_PAGE_INVITE_HOST: return 3; /* Host From Here, Return to Lobby, Cancel */
     case COOP_PAGE_ONLINE:      return s_onlineN + 2; /* the players, Refresh, Back */
     case COOP_PAGE_LOBBY_SAVE:  return 3; /* Save First, Continue Without Saving, Back */
@@ -1363,6 +1378,7 @@ int Pc_CoopMenu_View(void)
     switch (s_page)
     {
     case COOP_PAGE_HOST_SETUP: return PC_COOP_VIEW_SETTINGS;
+    case COOP_PAGE_SUBMODES:   return PC_COOP_VIEW_SETTINGS;
     case COOP_PAGE_SPLIT:      return PC_COOP_VIEW_SETTINGS;
     case COOP_PAGE_SPLIT_ONLINE: return PC_COOP_VIEW_SETTINGS;
     case COOP_PAGE_INGAME:     return PC_COOP_VIEW_SETTINGS;
@@ -1394,6 +1410,7 @@ const char* Pc_CoopMenu_Title(void)
     switch (s_page)
     {
     case COOP_PAGE_HOST_SETUP: return "HOST A GAME";
+    case COOP_PAGE_SUBMODES:   return "SUBMODES";
     case COOP_PAGE_SPLIT:      return "SPLIT SCREEN";
     case COOP_PAGE_SPLIT_ONLINE: return "ONLINE SETTINGS";
     case COOP_PAGE_HOST:       return "LOBBY";
@@ -1499,8 +1516,8 @@ void Pc_CoopMenu_RowText(int i, char* out, int cap)
         {
             if (g_PcConfig.onlineDifficulty == 3 || g_PcConfig.nightmareMode)
             {
-                static const char* const sm[2] = { "Off", "One Light" };
-                snprintf(out, cap, "Submode:  %s", sm[g_PcConfig.nightmareSubmode & 1]);
+                static const char* const sm[2] = { "None", "One Light" };
+                snprintf(out, cap, "Submode Menu:  %s", sm[g_PcConfig.nightmareSubmode & 1]);
             }
             else
                 snprintf(out, cap, "Enemy Damage:  %d.%02dx", g_PcConfig.onlineEnemyDamagePct / 100, g_PcConfig.onlineEnemyDamagePct % 100);
@@ -1517,6 +1534,12 @@ void Pc_CoopMenu_RowText(int i, char* out, int cap)
         else if (i == 9) Coop_SaveRowText(out, cap);
         else if (i == 10) snprintf(out, cap, s_hostMode == COOP_HOST_STEAM ? "Open Lobby" : "Open Room");
         else snprintf(out, cap, "Back");
+        break;
+
+    case COOP_PAGE_SUBMODES:
+        if (i == 0)      snprintf(out, cap, "None%s", g_PcConfig.nightmareSubmode == 0 ? "  [ON]" : "");
+        else if (i == 1) snprintf(out, cap, "One Light%s", g_PcConfig.nightmareSubmode == 1 ? "  [ON]" : "");
+        else             snprintf(out, cap, "Back");
         break;
 
     case COOP_PAGE_SPLIT:
@@ -2071,7 +2094,7 @@ static void Coop_Confirm(void)
         else if (r == 2) { s_setPublic = !s_setPublic; }
         else if (r == 3) { s_setLiving = !s_setLiving; }
         else if (r == 4) { Coop_StepChoice(&g_PcConfig.onlineDifficulty, 4, "online_difficulty", 1); g_PcConfig.nightmareMode = (g_PcConfig.onlineDifficulty == 3); PcConfig_SaveKeyValue("nightmare_mode", g_PcConfig.nightmareMode ? "1" : "0"); }
-        else if (r == 5) { if (g_PcConfig.onlineDifficulty == 3 || g_PcConfig.nightmareMode) { g_PcConfig.nightmareSubmode = (g_PcConfig.nightmareSubmode + 1) & 1; } else Coop_StepScale(&g_PcConfig.onlineEnemyDamagePct, "online_enemy_damage", 1); }
+        else if (r == 5) { if (g_PcConfig.onlineDifficulty == 3 || g_PcConfig.nightmareMode) { s_page = COOP_PAGE_SUBMODES; s_sel = g_PcConfig.nightmareSubmode & 1; } else Coop_StepScale(&g_PcConfig.onlineEnemyDamagePct, "online_enemy_damage", 1); }
         else if (r == 6) { if (g_PcConfig.onlineDifficulty != 3 && !g_PcConfig.nightmareMode) Coop_StepScale(&g_PcConfig.onlineEnemyHealthPct, "online_enemy_health", 1); }
         else if (r == 7) { Coop_StepChoice(&g_PcConfig.onlineSyncConsumables, 3, "online_sync_consumables", 1); }
         else if (r == 8) { Coop_StepChoice(&g_PcConfig.onlineKeepItems, 4, "online_keep_items", 1); }
@@ -2081,6 +2104,12 @@ static void Coop_Confirm(void)
         else                 { s_page = COOP_PAGE_ROOT; s_sel = 0; }
         break;
     }
+
+    case COOP_PAGE_SUBMODES:
+        if (s_sel == 0)      { g_PcConfig.nightmareSubmode = 0; }
+        else if (s_sel == 1) { g_PcConfig.nightmareSubmode = 1; }
+        else                 { s_page = COOP_PAGE_HOST_SETUP; s_sel = s_fromGame ? 4 : 5; }
+        break;
 
     case COOP_PAGE_SPLIT:
         if (s_sel == 0)
