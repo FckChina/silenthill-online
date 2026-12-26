@@ -371,18 +371,18 @@ int PcNightmare_OneLightActive(void)
         dx     = px - (float)pn.x / 4096.0f;
         dz     = pz - (float)pn.z / 4096.0f;
         distSq = dx * dx + dz * dz;
-        if (distSq <= 2.25f) /* <= 1.5m: standing right next to the light */
+        if (distSq <= 6.25f) /* <= 2.5m: standing right next to the light */
         {
             return 1;
         }
-        if (distSq > 36.0f) /* > 6.0m: too far */
+        if (distSq > 49.0f) /* > 7.0m: too far */
         {
             continue;
         }
         fx  = (float)Math_Sin(pn.rotY) / 4096.0f;
         fz  = (float)Math_Cos(pn.rotY) / 4096.0f;
         dot = (dx * fx + dz * fz) / (distSq > 0.0001f ? sqrtf(distSq) : 1.0f);
-        if (dot >= 0.64f) /* ~50 deg half-angle cone */
+        if (dot >= 0.25f) /* generous front hemisphere cone */
         {
             return 1;
         }
