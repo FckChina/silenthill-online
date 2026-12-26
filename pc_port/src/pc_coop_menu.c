@@ -607,7 +607,8 @@ void Pc_CoopMenu_SaveEntry(int row, char* line1, int cap1, char* line2, int cap2
     snprintf(line1, (size_t)cap1, "%s", e->where);
     snprintf(right, (size_t)capR, "%d:%02d:%02d", e->secs / 3600, (e->secs / 60) % 60, e->secs % 60);
     {
-        const char* diff = e->difficulty < 0 ? "Easy" : e->difficulty > 0 ? "Hard" : "Normal";
+        const char* diff = e->nightmare ? (e->oneLight ? "Nightmare [1L]" : "Nightmare")
+                                        : e->difficulty < 0 ? "Easy" : e->difficulty > 0 ? "Hard" : "Normal";
         char        extra[48] = "";
         if (e->nextFear)
             snprintf(extra, sizeof(extra), " - Next Fear");

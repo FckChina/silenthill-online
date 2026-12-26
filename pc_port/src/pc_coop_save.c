@@ -171,6 +171,8 @@ int Pc_CoopSave_List(CoopSaveEntry* out, int max)
                 e->secs       = secs + (int)sg->add290Hours * 290 * 3600;
                 e->saveNo     = (int)sg->savegameCount;
                 e->difficulty = (int)sg->gameDifficulty;
+                e->nightmare  = (sg->field_260 & (1u << 27)) ? 1 : 0;
+                e->oneLight   = (sg->field_260 & (1u << 28)) ? 1 : 0;
                 e->nextFear   = sg->isNextFearMode ? 1 : 0;
                 e->clears     = (int)sg->clearGameCount;
                 snprintf(e->key, sizeof(e->key), "%d.%d.%d.%d", dirSel, Coop_CardAt(c), files[fi], slot);

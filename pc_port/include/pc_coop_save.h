@@ -27,6 +27,8 @@ typedef struct
     int  secs;                     /* play time, with the 290-hour additions */
     int  saveNo;                   /* the game's own save number */
     int  difficulty;               /* GameDifficulty_* */
+    int  nightmare;                /* NM_SAVE_BIT set in field_260 */
+    int  oneLight;                 /* NM_ONELIGHT_BIT set in field_260 */
     int  nextFear;
     int  clears;
     char key[COOP_SAVE_KEY_MAX];   /* card.file.slot, for Pc_CoopSave_Load */
