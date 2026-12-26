@@ -819,6 +819,12 @@ void ShNetCut_PickupIn(unsigned long long from, const unsigned char* p, int len)
     taken = p[2] != 0;
     item  = Pc_ItemDisplayName(p[1]);
     if (item == NULL || item[0] == '\0') item = "an item";
+    if (p[2] == 2)
+    {
+        snprintf(line, sizeof(line), "%s needs light to pick up an item", Cut_NameOf(from));
+        ShNet_PostLocalEvent(line);
+        return;
+    }
     snprintf(line, sizeof(line), taken ? "%s picked up %s" : "%s left %s", Cut_NameOf(from), item);
     ShNet_PostLocalEvent(line);
     /* The prompt's own confirm or cancel, from where they stand. */

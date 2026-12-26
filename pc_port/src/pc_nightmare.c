@@ -411,8 +411,11 @@ void PcNightmare_OneLightNotifyBlocked(void)
     s_lastToastMs = now;
     ShNet_PostLocalEvent("You need light to pick this up");
     {
-        extern void ShNet_SendChat(int scope, const char* text);
-        ShNet_SendChat(SHNET_CHAT_GAME, "I need light to pick this up!");
+        unsigned char b[3];
+        b[0] = SHNET_CTRL_PICKUP;
+        b[1] = 0;
+        b[2] = 2; /* 2 = needs light (One Light submode) */
+        ShSession_SendGame(SHNET_MSG_S_CTRL, b, 3, 0, 1);
     }
 }
 
