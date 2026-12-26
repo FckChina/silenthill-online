@@ -2533,7 +2533,8 @@ static int Coop_Adjust(int dir)
         {
         case 0: case 1: case 2: case 3: Coop_Confirm(); return 1; /* the same cycle Enter makes */
         case 4: Coop_StepSave(dir); return 1;
-        case 5: s_splitOnline = (s_splitOnline + 3 + dir) % 3; return 1;
+        case 5: Coop_StepChoice(&g_PcConfig.onlineDifficulty, 4, "online_difficulty", dir); g_PcConfig.nightmareMode = (g_PcConfig.onlineDifficulty == 3); PcConfig_SaveKeyValue("nightmare_mode", g_PcConfig.nightmareMode ? "1" : "0"); return 1;
+        case 6: s_splitOnline = (s_splitOnline + 3 + dir) % 3; return 1;
         default: return 0;
         }
     default:
