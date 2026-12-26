@@ -1201,6 +1201,12 @@ static void Coop_StartSplit(void)
         s_sel  = 0;
         return;
     }
+    if (!(s_loadIdx >= 0 && s_saves[s_loadIdx].nightmare))
+    {
+        g_PcConfig.nightmareMode    = 0;
+        g_PcConfig.nightmareSubmode = 0;
+        PcConfig_SaveKeyValue("nightmare_mode", "0");
+    }
     ShSession_RequestHostListen(Coop_ServerPort(), s_splitOnline ? s_setMaxPlayers : 4);
     if (!Pc_Split_Start(s_splitPad, s_splitPlayAs, Coop_ServerPort(), NULL, 0, &err))
     {
@@ -1221,6 +1227,12 @@ void Pc_CoopMenu_SplitAutoStart(void)
         if (ShSession_Active() && ShSession_IsHost() && id && id < 100000ull)
         {
             s_splitLaunch = 0;
+            if (!(s_loadIdx >= 0 && s_saves[s_loadIdx].nightmare))
+            {
+                g_PcConfig.nightmareMode    = 0;
+                g_PcConfig.nightmareSubmode = 0;
+                PcConfig_SaveKeyValue("nightmare_mode", "0");
+            }
             if (!Pc_Split_Start(s_splitPad, s_splitPlayAs, Coop_ServerPort(), Coop_ServerIp(), (int)id, &err))
             {
                 snprintf(s_msg, sizeof(s_msg), "%s", err ? err : "Could not start split screen.");
