@@ -227,6 +227,9 @@ void Event_Update(bool disableButtonEvents) // 0x800373CC
         if (mapEvent->activationType == TriggerActivationType_Button)
         {
             if ((g_SysWork.field_2388.field_154.effectsInfo_0.field_0.s_field_0.field_0 & 2) && !g_SysWork.field_2388.isFlashlightOn_15 &&
+#ifdef SH_PC_PORT
+                !PcNightmare_OneLightActive() &&
+#endif
                 ((g_SysWork.field_2388.field_1C[0].effectsInfo_0.field_0.s_field_0.field_0 & 1) || (g_SysWork.field_2388.field_1C[1].effectsInfo_0.field_0.s_field_0.field_0 & 1)))
             {
                 if (mapEvent->sysState != SysState_LoadOverlay &&

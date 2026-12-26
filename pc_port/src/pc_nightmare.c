@@ -330,6 +330,12 @@ void PcNightmare_ApplyAtmosphere(void)
 #define NM_SAVE_BIT     (1u << 27)
 #define NM_ONELIGHT_BIT (1u << 28)
 
+int PcNightmare_OneLightActive(void)
+{
+    return (g_PcNightmareAtmos && ShSession_Active() &&
+            (ShSession_WorldFlags() & SHSESSION_WF_ONELIGHT)) ? 1 : 0;
+}
+
 void PcNightmare_OnUpdate(void)
 {
     /* Restore Nightmare automatically when loading a Nightmare save or quicksave. */

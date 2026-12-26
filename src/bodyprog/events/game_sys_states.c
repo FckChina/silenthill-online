@@ -1172,6 +1172,9 @@ void SysState_MapScreen_Update(void) // 0x800396D4
         }
     }
     else if ((g_SysWork.field_2388.field_154.effectsInfo_0.field_0.s_field_0.field_0 & (1 << 1)) && !g_SysWork.field_2388.isFlashlightOn_15 &&
+#ifdef SH_PC_PORT
+             !PcNightmare_OneLightActive() &&
+#endif
              ((g_SysWork.field_2388.field_1C[0].effectsInfo_0.field_0.s_field_0.field_0 & (1 << 0)) ||
               (g_SysWork.field_2388.field_1C[1].effectsInfo_0.field_0.s_field_0.field_0 & (1 << 0))))
     {
