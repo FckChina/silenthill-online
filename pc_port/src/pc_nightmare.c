@@ -1,6 +1,7 @@
 #include "pc_nightmare.h"
 #include "pc_config.h"
 #include "sh_net_session.h"
+#include "sh_net_proto.h"
 #include "sh_log.h"
 #include "game.h"
 #include "bodyprog/bodyprog.h"
@@ -10,6 +11,7 @@
 #include "bodyprog/text/text_draw.h"
 #include "main/fileinfo.h"
 #include <SDL.h>
+#include <math.h>
 
 extern s_WorldEnvWork g_WorldEnvWork;
 extern int            g_PcNightOverride;
@@ -332,8 +334,61 @@ void PcNightmare_ApplyAtmosphere(void)
 
 int PcNightmare_OneLightActive(void)
 {
-    return (g_PcNightmareAtmos && ShSession_Active() &&
-            (ShSession_WorldFlags() & SHSESSION_WF_ONELIGHT)) ? 1 : 0;
+    int myMap;
+    int mc;
+    int i;
+    float px, pz;
+
+    if (!g_PcNightmareAtmos || !ShSession_Active() ||
+        !(ShSession_WorldFlags() & SHSESSION_WF_ONELIGHT))
+    {
+        return 0;
+    }
+
+    /* Host always has the flashlight itself. */
+    if (ShSession_IsHost())
+    {
+        return 1;
+    }
+
+    /* Guest can only interact/pick up items when a lit partner's flashlight
+     * cone is aimed at them (within 6m and ~50 deg cone, or within 1.5m). */
+    myMap = (int)g_SavegamePtr->mapIdx;
+    px    = (float)g_SysWork.playerWork.player.position.vx / 4096.0f;
+    pz    = (float)g_SysWork.playerWork.player.position.vz / 4096.0f;
+    mc    = ShSession_MemberCount();
+
+    for (i = 0; i < mc; i++)
+    {
+        const ShSessionMember* m = ShSession_Member(i);
+        ShSessionPoseNow       pn;
+        float                  dx, dz, distSq, fx, fz, dot;
+
+        if (!m || m->poseMs == 0 || m->mapIdx != myMap) continue;
+        if ((m->flags & (SHNET_PF_FLASHLIGHT | SHNET_PF_ALIVE)) != (SHNET_PF_FLASHLIGHT | SHNET_PF_ALIVE)) continue;
+        if (!ShSession_MemberPoseNow(i, &pn)) continue;
+
+        dx     = px - (float)pn.x / 4096.0f;
+        dz     = pz - (float)pn.z / 4096.0f;
+        distSq = dx * dx + dz * dz;
+        if (distSq <= 2.25f) /* <= 1.5m: standing right next to the light */
+        {
+            return 1;
+        }
+        if (distSq > 36.0f) /* > 6.0m: too far */
+        {
+            continue;
+        }
+        fx  = (float)Math_Sin(pn.rotY) / 4096.0f;
+        fz  = (float)Math_Cos(pn.rotY) / 4096.0f;
+        dot = (dx * fx + dz * fz) / (distSq > 0.0001f ? sqrtf(distSq) : 1.0f);
+        if (dot >= 0.64f) /* ~50 deg half-angle cone */
+        {
+            return 1;
+        }
+    }
+
+    return 0;
 }
 
 void PcNightmare_OnUpdate(void)
