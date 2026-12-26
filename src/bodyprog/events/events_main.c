@@ -235,6 +235,9 @@ void Event_Update(bool disableButtonEvents) // 0x800373CC
                 if (mapEvent->sysState != SysState_LoadOverlay &&
                     (mapEvent->sysState != SysState_LoadRoom && mapEvent->eventParam > 1))
                 {
+#ifdef SH_PC_PORT
+                    PcNightmare_OneLightNotifyBlocked();
+#endif
                     continue;
                 }
             }

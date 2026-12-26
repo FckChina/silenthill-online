@@ -391,6 +391,27 @@ int PcNightmare_OneLightActive(void)
     return 0;
 }
 
+void PcNightmare_OneLightNotifyBlocked(void)
+{
+    extern void ShNet_PostLocalEvent(const char* text);
+    static u32  s_lastToastMs = 0;
+    u32         now;
+
+    if (!g_PcNightmareAtmos || !ShSession_Active() || ShSession_IsHost() ||
+        !(ShSession_WorldFlags() & SHSESSION_WF_ONELIGHT))
+    {
+        return;
+    }
+
+    now = SDL_GetTicks();
+    if (s_lastToastMs != 0 && (u32)(now - s_lastToastMs) < 3500u)
+    {
+        return;
+    }
+    s_lastToastMs = now;
+    ShNet_PostLocalEvent("You need light to pick this up");
+}
+
 void PcNightmare_OnUpdate(void)
 {
     /* Restore Nightmare automatically when loading a Nightmare save or quicksave. */
