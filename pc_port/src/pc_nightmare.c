@@ -388,18 +388,27 @@ void PcNightmare_OnUpdate(void)
         /* Keep darkness + fog active every frame (so map scripts can't turn fog off). */
         g_PcNightOverride        = 1;
         g_PcConfig.lowHealthGlow = 0; /* Lock Low HP Glow OFF in Nightmare. */
-        PcNightmare_ApplyDither(1);
-        PcNightmare_ApplyReverb(1);
-        if (!g_WorldEnvWork.isFogEnabled)
-        {
-            WorldEnv_FogParamsSet(true, 14, 18, 26);
-            WorldEnv_FogDistanceSet(Q12(10.0f), Q12(28.0f));
-        }
 
-        /* Keep flashlight on in dark outdoor/indoor areas. */
-        if (!g_SysWork.field_2388.isFlashlightOn_15)
+        /* One Light submode (Co-op): only the host keeps the flashlight. */
         {
-            Game_TurnFlashlightOn();
+            int guestNoLight = (ShSession_Active() && !ShSession_IsHost() &&
+                                (ShSession_WorldFlags() & SHSESSION_WF_ONELIGHT));
+            PcNightmare_ApplyDither(1);
+            PcNightmare_ApplyReverb(1);
+            if (!g_WorldEnvWork.isFogEnabled)
+            {
+                WorldEnv_FogParamsSet(true, 14, 18, 26);
+                WorldEnv_FogDistanceSet(Q12(10.0f), Q12(28.0f));
+            }
+
+            if (guestNoLight)
+            {
+                Game_TurnFlashlightOff();
+            }
+            else if (!g_SysWork.field_2388.isFlashlightOn_15)
+            {
+                Game_TurnFlashlightOn();
+            }
         }
 
         /* Solo Nightmare enemy HP scaling (co-op uses sh_net_npc.c directly). */

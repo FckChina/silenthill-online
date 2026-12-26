@@ -228,6 +228,7 @@ void ShSession_RequestInvite(void);
 #define SHSESSION_WF_SYNC_SHIFT 1 /* 2 bits: sync consumables + 1 */
 #define SHSESSION_WF_KEEP_SHIFT 3 /* 3 bits: keep items on death + 1 */
 #define SHSESSION_WF_NIGHTMARE  (1 << 6) /* Nightmare Mode active (host -> guests) */
+#define SHSESSION_WF_ONELIGHT   (1 << 7) /* Nightmare submode: One Light (only host has flashlight) */
 void ShSession_RequestWorldFlags(int flags);
 int  ShSession_WorldFlags(void);
 

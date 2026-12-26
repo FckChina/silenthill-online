@@ -638,6 +638,7 @@ typedef struct {
     int   onlineKeepItems;       /* host: SHNET_KEEP_* (online_keep_items, 2 = halved) */
     int   onlineDifficulty;      /* host: a hosted New Game's difficulty, 0 easy / 1 normal / 2 hard / 3 nightmare (online_difficulty) */
     int   nightmareMode;         /* host: 1 = Nightmare Mode active (synced to guests via SHSESSION_WF_NIGHTMARE) */
+    int   nightmareSubmode;      /* host: 0 = None, 1 = One Light (synced via SHSESSION_WF_ONELIGHT) */
     int   onlineMenuBgm;         /* BGM track the multiplayer menu plays, 2..41 (online_menu_music, 5 = the results theme) */
     int   onlineEnemyDamagePct; /* host: co-op monsters' damage, percent, steps of 25 (online_enemy_damage, 150) */
     int   onlineEnemyHealthPct; /* host: co-op monsters' health, percent, steps of 25 (online_enemy_health, 150) */
